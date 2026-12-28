@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-fr="17 jeux gratuits en ligne | Le Coq Français" data-en="17 free online games | Le Coq Français">17 jeux gratuits en ligne | Le Coq Français</title>
+<meta name="description" content="FrancRun, Ormuz, Tamagotchi, Sudoku, Motus… 17 jeux gratuits avec Francis le coq, à jouer directement dans le navigateur." data-fr="FrancRun, Ormuz, Tamagotchi, Sudoku, Motus… 17 jeux gratuits avec Francis le coq, à jouer directement dans le navigateur." data-en="17 free browser games: action, puzzle, cards, farm and Tamagotchi. No sign-up, no download, on computer and phone.">
+<meta name="theme-color" content="#F2CBEB">
+<meta property="og:type" content="website">
+<meta property="og:title" content="17 jeux gratuits en ligne | Le Coq Français">
+<meta property="og:description" content="FrancRun, Ormuz, Tamagotchi, Sudoku, Motus… 17 jeux gratuits avec Francis le coq, à jouer directement dans le navigateur.">
+<meta property="og:image" content="https://franclecoq.github.io/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<link rel="preload" href="fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/site.js"></script>
+</head>
+<body>
+<main id="contenu">
+<div class="tete-jeux">
+  <h1 class="titre"><span lang="fr">Jeux</span><span lang="en">Games</span></h1>
+  <p class="lead" lang="fr">17 jeux avec Francis, à jouer ici, sans compte ni installation.</p>
+    <p class="lead" lang="en">17 games with Francis, playable right here, no account and nothing to install.</p>
+  <div class="filtres" id="genres" role="group" data-label-fr="Filtrer par genre" data-label-en="Filter by genre"></div>
+</div>
+<ul class="grille" id="grille"></ul>
+</main>
+<script src="js/jeux.js"></script>
+<script src="js/pages.js"></script>
+<script>monterPage('jeux'); demarrerJeux()</script>
+<noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript. <a href="https://t.me/LeCoqFrancis">Telegram</a></p></noscript>
+</body>
+</html>

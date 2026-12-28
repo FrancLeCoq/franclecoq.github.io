@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://franclecoq.github.io/sitemap.xml

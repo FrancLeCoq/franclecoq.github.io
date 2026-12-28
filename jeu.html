@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-fr="Jeu | Le Coq Français" data-en="Game | Le Coq Français">Jeu | Le Coq Français</title>
+<meta name="description" content="Joue en ligne avec Francis le coq, gratuitement et sans installation." data-fr="Joue en ligne avec Francis le coq, gratuitement et sans installation." data-en="A free Francis the rooster game, played right in your browser.">
+<meta name="theme-color" content="#F2CBEB">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jeu | Le Coq Français">
+<meta property="og:description" content="Joue en ligne avec Francis le coq, gratuitement et sans installation.">
+<meta property="og:image" content="https://franclecoq.github.io/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<link rel="preload" href="fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/site.js"></script>
+</head>
+<body>
+<main id="contenu">
+<div class="jeu" id="jeu">
+  <div>
+    <div class="scene" id="scene"><img id="fond" alt=""><button type="button" class="btn or" id="jouer"><span lang="fr">Jouer</span><span lang="en">Play</span></button></div>
+    <div class="sous">
+      <button type="button" id="plein" hidden><span lang="fr">Plein écran</span><span lang="en">Full screen</span></button>
+      <a id="onglet" target="_blank"><span lang="fr">Ouvrir dans un onglet</span><span lang="en">Open in a new tab</span></a>
+      <a id="tg" target="_blank" rel="noopener"><span lang="fr">Jouer sur Telegram</span><span lang="en">Play on Telegram</span></a>
+    </div>
+  </div>
+  <div>
+    <section class="panel stack">
+      <h1 class="titre" id="nom"></h1>
+      <p class="lead" id="accroche"></p>
+      <div class="acces">
+        <div><b><span lang="fr">Gratuit</span><span lang="en">Free</span></b><span id="gratuit"></span></div>
+        <div class="h"><b><span lang="fr">Avec 1 $FRANC</span><span lang="en">With 1 $FRANC</span></b><span id="holder"></span></div>
+      </div>
+      <p id="debloquer"><a href="wallet.html"><b><span lang="fr">J’ai du $FRANC : débloquer le jeu</span><span lang="en">I have $FRANC: unlock the game</span></b></a></p>
+      <p id="debloque" hidden><b><span lang="fr">Débloqué avec ton wallet.</span><span lang="en">Unlocked with your wallet.</span></b></p>
+      <div id="regles"></div>
+      <p class="small muted" lang="fr">Les scores des classements mondiaux ne comptent que depuis Telegram, qui prouve l’identité du joueur.</p>
+    <p class="small muted" lang="en">World leaderboard scores only count from Telegram, which proves who the player is.</p>
+    </section>
+    <section class="panel">
+      <h2 style="margin-bottom:12px"><span lang="fr">D’autres jeux</span><span lang="en">More games</span></h2>
+      <div class="ruban" id="autres"></div>
+    </section>
+  </div>
+</div>
+</main>
+<script src="js/jeux.js"></script>
+<script src="js/pages.js"></script>
+<script>monterPage('jeux'); demarrerJeu()</script>
+<noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript. <a href="https://t.me/LeCoqFrancis">Telegram</a></p></noscript>
+</body>
+</html>

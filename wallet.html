@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-fr="Connecter mon wallet | Le Coq Français" data-en="Connect wallet | Le Coq Français">Connecter mon wallet | Le Coq Français</title>
+<meta name="description" content="Connecte ton wallet Solana ou TON pour débloquer les 17 jeux du Coq Français." data-fr="Connecte ton wallet Solana ou TON pour débloquer les 17 jeux du Coq Français." data-en="Connect your Solana or TON wallet to unlock all 17 games. Read only: no signature, no transaction.">
+<meta name="theme-color" content="#F2CBEB">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Connecter mon wallet | Le Coq Français">
+<meta property="og:description" content="Connecte ton wallet Solana ou TON pour débloquer les 17 jeux du Coq Français.">
+<meta property="og:image" content="https://franclecoq.github.io/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<link rel="preload" href="fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/site.js"></script>
+</head>
+<body>
+<main id="contenu">
+<section class="panel stack">
+  <h1 class="titre"><span lang="fr">Connecter mon wallet</span><span lang="en">Connect wallet</span></h1>
+  <div class="statut" id="connecte" hidden>
+    <img src="img/piece.webp" alt="" width="201" height="300">
+    <div class="stack">
+      <div><h2 id="verdict"></h2><p class="muted" id="detail"></p></div>
+      <div class="btns"><a class="btn or" id="suite"></a><button type="button" class="btn clair" id="reverifier"><span lang="fr">Vérifier à nouveau</span><span lang="en">Check again</span></button><button type="button" class="btn clair" id="partir"><span lang="fr">Déconnecter</span><span lang="en">Disconnect</span></button></div>
+    </div>
+  </div>
+  <div id="choix" class="stack">
+    <p class="lead" lang="fr">Connecte le wallet qui contient ton $FRANC. À partir de 1 $FRANC, les 17 jeux se débloquent dans ce navigateur.</p>
+    <p class="lead" lang="en">Connect the wallet that holds your $FRANC. From 1 $FRANC, all 17 games unlock in this browser.</p>
+    <div class="duo">
+      <div class="offre">
+        <h2>Solana</h2>
+        <div class="btns" id="solana"></div>
+        <div id="solana-aucun" class="stack">
+          <div class="pc stack">
+            <p lang="fr">Aucun wallet Solana dans ce navigateur. Installe une de ces extensions, puis recharge la page.</p>
+    <p lang="en">No Solana wallet in this browser. Install one of these extensions, then reload the page.</p>
+            <div class="btns"><a class="btn clair" href="https://phantom.com/download" target="_blank" rel="noopener">Phantom</a><a class="btn clair" href="https://www.solflare.com/download/" target="_blank" rel="noopener">Solflare</a></div>
+          </div>
+          <div class="tel stack">
+            <a class="btn" id="ouvrir-phantom"><span lang="fr">Ouvrir dans Phantom</span><span lang="en">Open in Phantom</span></a>
+            <p class="small" lang="fr">Le site s’ouvre dans l’application Phantom, et tu y joues débloqué.</p>
+    <p class="small" lang="en">The site opens inside the Phantom app, where you play unlocked.</p>
+          </div>
+        </div>
+      </div>
+      <div class="offre">
+        <h2>TON</h2>
+        <button type="button" class="btn" id="ton"><span lang="fr">Connecter un wallet TON</span><span lang="en">Connect a TON wallet</span></button>
+        <p class="small pc"><span lang="fr">Tonkeeper, MyTonWallet, Wallet de Telegram… Sur PC, scanne le QR code avec ton téléphone.</span><span lang="en">Tonkeeper, MyTonWallet, Wallet in Telegram… On a computer, scan the QR code with your phone.</span></p>
+        <p class="small tel"><span lang="fr">Tonkeeper, MyTonWallet, Wallet de Telegram…</span><span lang="en">Tonkeeper, MyTonWallet, Wallet in Telegram…</span></p>
+      </div>
+    </div>
+    <form id="coller" class="tel" novalidate>
+      <label for="adresse"><span lang="fr">Ou colle ton adresse publique, pour jouer dans ce navigateur</span><span lang="en">Or paste your public address, to play in this browser</span></label>
+      <div class="champ"><input id="adresse" autocomplete="off" autocapitalize="off" spellcheck="false" data-ph-fr="Solana ou TON" data-ph-en="Solana or TON"><button class="btn clair"><span lang="fr">Vérifier</span><span lang="en">Check</span></button></div>
+    </form>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+<section class="panel stack">
+  <h2><span lang="fr">Ce que le site voit</span><span lang="en">What the site sees</span></h2>
+  <ul class="etapes" lang="fr"><li>Il lit ton adresse publique et ton solde en $FRANC, rien d’autre.</li><li>Il ne demande aucune signature et ne peut rien dépenser.</li><li>L’adresse reste dans ce navigateur. Elle part au serveur du projet le temps de la vérification, qui ne l’enregistre pas.</li><li>Personne n’a besoin de ta phrase secrète. Si un site te la demande, ferme-le.</li></ul>
+  <ul class="etapes" lang="en"><li>It reads your public address and your $FRANC balance, nothing else.</li><li>It asks for no signature and cannot spend anything.</li><li>The address stays in this browser. It is sent to the project’s server for the check only, which does not store it.</li><li>Nobody needs your secret phrase. If a site asks for it, close it.</li></ul>
+</section>
+<section class="panel stack">
+  <h2><span lang="fr">Un wallet, tous tes écrans</span><span lang="en">One wallet, all your screens</span></h2>
+  <p lang="fr">Le site et Telegram sont indépendants. Le même wallet peut être connecté ici, sur Telegram et sur un autre ordinateur : aucun ne déconnecte les autres.</p>
+    <p lang="en">The website and Telegram are independent. The same wallet can be connected here, on Telegram and on another computer: none of them disconnects the others.</p>
+</section>
+<section class="panel stack" id="pas-encore">
+  <h2><span lang="fr">Pas encore de $FRANC ?</span><span lang="en">No $FRANC yet?</span></h2>
+  <p><a class="btn or" href="franc.html"><span lang="fr">Voir où l’acheter</span><span lang="en">See where to buy it</span></a></p>
+</section>
+</main>
+<script src="js/pages.js"></script>
+<script>monterPage('wallet'); demarrerWallet()</script>
+<noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript. <a href="https://t.me/LeCoqFrancis">Telegram</a></p></noscript>
+</body>
+</html>
