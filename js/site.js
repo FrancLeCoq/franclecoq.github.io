@@ -19,7 +19,7 @@ const RUBRIQUES = {
   motogp: { fr: 'Moto GP', en: 'MotoGP' },
   crypto: { fr: 'Crypto Coop', en: 'Crypto Coop' },
   francis: { fr: 'Posts de Francis', en: 'Posts by Francis' },
-  hot: { fr: 'Hot Wings', en: 'Hot Wings' },
+  hot: { fr: 'Hot Wings 🔞', en: 'Hot Wings 🔞' },
 }
 
 /* ---------- Memoire locale (jamais bloquante : navigation privee, stockage plein...) ---------- */

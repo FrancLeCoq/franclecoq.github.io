@@ -13,8 +13,15 @@ const CONFIG = {
   },
 
   bot: 'https://t.me/FrancisLeCoqBot',
-  // Groupe prive 18+ : le bot demande l'age avant de laisser entrer.
+  // Groupe prive 18+. Le lien direct ne s'ouvre que pour les membres : les autres passent par le bot,
+  // qui demande l'age et donne une invitation personnelle.
   groupePrive: 'https://t.me/FrancisLeCoqBot?start=spicy',
+  groupeMembre: 'https://t.me/c/3962771717/1',
+  // Sous-categories du groupe prive, montrees apres les 18 ans. Telegram n'ouvre que celles d'un membre.
+  // Une ligne par sujet, avec le lien copie dans Telegram. La liste reste cachee tant qu'elle est vide.
+  //   { fr: 'Nom', en: 'Name', lien: 'https://t.me/c/3962771717/123' },
+  sousCategories: [
+  ],
 
   solana: {
     contrat: 'AacckLUizxHFpSGdcN9ppEfv2UCbdqZspEhHeR8Gpump',
@@ -26,6 +33,8 @@ const CONFIG = {
   },
 
   api: 'https://mubqtnqulpyehkgubhnh.supabase.co/functions/v1',
+  // QR code : le telephone et le PC se parlent par ce canal. Cette cle est publique par nature, elle n'ouvre aucune donnee.
+  direct: { adresse: 'wss://mubqtnqulpyehkgubhnh.supabase.co/realtime/v1/websocket', cle: 'sb_publishable_MbrOHPxXoldRT5aHzqBnqA_pqrdzVtl' },
   // Les jeux doivent rester sur la meme adresse que le site : c'est ce qui permet
   // au portefeuille connecte ici de les debloquer.
   jeux: 'https://franclecoq.github.io/',

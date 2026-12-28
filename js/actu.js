@@ -52,7 +52,7 @@ function nomJour(d) {
 const heure = (d) => d.toLocaleTimeString(dit('fr-FR', 'en-GB'), { hour: '2-digit', minute: '2-digit' })
 
 function ligne(item) {
-  const d = new Date(item.le), { edition, titre, corps } = decouper(item[langue] || item.fr || item.en), r = RUBRIQUES[item.rubrique]
+  const d = new Date(item.le), { edition, titre, corps } = decouper(item[langue] || item.fr || item.en), r = RUBRIQUES[item.rubrique] || GOLDEN
   const li = document.createElement('li'); li.className = 'c-' + item.rubrique
   const quand = document.createElement('time'); quand.dateTime = item.le; quand.textContent = heure(d)
   const bloc = document.createElement('div'); bloc.className = 'corps'
@@ -74,7 +74,7 @@ function ligne(item) {
       pied.append(b)
     }
     const a = document.createElement('a'); a.className = 'src'; a.href = item.lien; a.target = '_blank'; a.rel = 'noopener'
-    a.textContent = item.rubrique === 'hot' ? dit('Voir sur Telegram', 'See on Telegram') : dit('Réagir sur Telegram', 'React on Telegram')
+    a.textContent = item.rubrique === 'golden' ? dit('Voir dans le groupe privé', 'See in the private group') : item.rubrique === 'hot' ? dit('Voir sur Telegram', 'See on Telegram') : dit('Réagir sur Telegram', 'React on Telegram')
     pied.append(a); bloc.append(pied)
   }
   li.append(quand, bloc)
@@ -98,6 +98,7 @@ addEventListener('message', (e) => {
 })
 
 /* ---------- Hot Wings : apres confirmation de l'age, les textes et l'entree du groupe prive ---------- */
+const GOLDEN = { fr: 'Golden Rooster 🔞', en: 'Golden Rooster 🔞' }   // le General du groupe prive, jamais dans le menu ni dans le fil general
 const hot = { ok: false, items: null }
 async function ouvrirHot() {
   hot.ok = true; afficher()
@@ -181,6 +182,10 @@ function demarrerActu() {
     `<a class="mini" href="jeu.html?j=${j.slug}"><img src="img/jeux/${j.slug}.webp" alt="" width="58" height="72"><span><b>${t(j.fr.nom, j.en.nom)}</b><span class="small muted">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></span></a>`).join('')
   addEventListener('hashchange', () => { lireAdresse(); document.querySelector('.puces [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }) })
   document.addEventListener('langue', afficher)
+  $('lien-hot').href = $('affiche-groupe').href = CONFIG.groupePrive; $('lien-membre').href = CONFIG.groupeMembre
+  $('sous-hot').hidden = !CONFIG.sousCategories.length
+  $('sous-hot').lastElementChild.innerHTML = CONFIG.sousCategories.map((s) => `<a class="btn clair" href="${echapper(s.lien)}" target="_blank" rel="noopener nofollow">${t(echapper(s.fr), echapper(s.en))}</a>`).join('')
+  $('affiche-entree').addEventListener('click', ouvrirHot)
   $('plus').firstElementChild.addEventListener('click', () => { fil.vus += PAR_PAGE; afficher() })
   $('neuf').firstElementChild.addEventListener('click', montrerNouvelles)
   $('majeur').addEventListener('click', ouvrirHot)

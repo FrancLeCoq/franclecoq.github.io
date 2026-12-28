@@ -36,17 +36,20 @@
       <div class="offre">
         <h2>Solana</h2>
         <div class="btns" id="solana"></div>
-        <div id="solana-aucun" class="stack">
-          <div class="pc stack">
-            <p lang="fr">Aucun wallet Solana dans ce navigateur. Installe une de ces extensions, puis recharge la page.</p>
-    <p lang="en">No Solana wallet in this browser. Install one of these extensions, then reload the page.</p>
-            <div class="btns"><a class="btn clair" href="https://phantom.com/download" target="_blank" rel="noopener">Phantom</a><a class="btn clair" href="https://www.solflare.com/download/" target="_blank" rel="noopener">Solflare</a></div>
+        <div class="pc stack" id="par-tel">
+          <p><b lang="fr">Avec ton téléphone</b><b lang="en">With your phone</b><br><span lang="fr">Choisis ton wallet, puis scanne le QR code.</span><span lang="en">Pick your wallet, then scan the QR code.</span></p>
+          <div class="btns"><button type="button" class="btn" data-app="phantom">Phantom</button><button type="button" class="btn" data-app="solflare">Solflare</button></div>
+          <div id="qr" class="qr" hidden>
+            <div id="qr-code"></div>
+            <ol lang="fr"><li>Scanne ce code avec l’appareil photo du téléphone.</li><li>Dans <span class="qr-app"></span>, touche « Connecter ».</li><li>Garde cette page ouverte : elle se débloque toute seule.</li></ol>
+            <ol lang="en"><li>Scan this code with your phone’s camera.</li><li>In <span class="qr-app"></span>, tap “Connect”.</li><li>Keep this page open: it unlocks by itself.</li></ol>
           </div>
-          <div class="tel stack">
-            <a class="btn" id="ouvrir-phantom"><span lang="fr">Ouvrir dans Phantom</span><span lang="en">Open in Phantom</span></a>
-            <p class="small" lang="fr">Le site s’ouvre dans l’application Phantom, et tu y joues débloqué.</p>
-    <p class="small" lang="en">The site opens inside the Phantom app, where you play unlocked.</p>
-          </div>
+        </div>
+        <p class="small pc" id="solana-aucun"><span lang="fr">Tu préfères une extension sur ce PC ? Installe-la, puis recharge la page :</span><span lang="en">Prefer an extension on this computer? Install it, then reload the page:</span> <a href="https://phantom.com/download" target="_blank" rel="noopener">Phantom</a>, <a href="https://www.solflare.com/download/" target="_blank" rel="noopener">Solflare</a></p>
+        <div class="tel stack" id="solana-tel">
+          <div class="btns"><a class="btn" data-ouvrir="phantom"><span lang="fr">Ouvrir dans Phantom</span><span lang="en">Open in Phantom</span></a><a class="btn" data-ouvrir="solflare"><span lang="fr">Ouvrir dans Solflare</span><span lang="en">Open in Solflare</span></a></div>
+          <p class="small" lang="fr">Le site s’ouvre dans l’application de ton wallet, et tu y joues débloqué.</p>
+          <p class="small" lang="en">The site opens inside your wallet’s app, where you play unlocked.</p>
         </div>
       </div>
       <div class="offre">

@@ -86,6 +86,105 @@ function demarrerFranc() {
 }
 
 /* ---------- Portefeuille ---------- */
+/* ---------- Wallets Solana ---------- */
+const script = (src) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.append(s) })
+
+// Liens officiels qui ouvrent une page dans le navigateur du wallet, sur telephone.
+const APPLIS = { phantom: { nom: 'Phantom', lien: 'https://phantom.app/ul/browse/' }, solflare: { nom: 'Solflare', lien: 'https://solflare.com/ul/v1/browse/' } }
+const ouvrirDans = (app, page) => `${APPLIS[app].lien}${encodeURIComponent(page)}?ref=${encodeURIComponent(location.origin)}`
+
+// Wallets de ce navigateur. Les extensions s'annoncent toutes seules (norme Wallet Standard) ;
+// on ne lit que l'adresse publique, sans demander de signature.
+function walletsSolana(change) {
+  const trouves = new Map()
+  const ajouter = (nom, icone, connecter) => { if (!trouves.has(nom)) { trouves.set(nom, { icone, connecter }); change(trouves) } }
+  const norme = Object.freeze({ register: (...liste) => {
+    for (const w of liste) {
+      const c = w?.features?.['standard:connect']
+      if (c && w.chains?.some((x) => String(x).startsWith('solana:'))) ajouter(String(w.name), w.icon, async () => { const r = await c.connect(); return (r?.accounts || w.accounts)[0]?.address })
+    }
+    return () => {}
+  } })
+  const direct = (p) => async () => { const r = await p.connect(); return (r?.publicKey || p.publicKey)?.toString() }
+  addEventListener('wallet-standard:register-wallet', (e) => { try { e.detail(norme) } catch { /* extension mal faite */ } })
+  dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: norme }))
+  // Versions plus anciennes, qui ne s'annoncent pas.
+  setTimeout(() => {
+    if (window.phantom?.solana) ajouter('Phantom', null, direct(window.phantom.solana))
+    if (window.solflare?.isSolflare) ajouter('Solflare', null, direct(window.solflare))
+  }, 400)
+  change(trouves)
+}
+function boutonsSolana(zone, trouves, texte, choisir, annuler) {
+  zone.replaceChildren()
+  for (const [nom, w] of trouves) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'
+    b.innerHTML = `<span>${texte(nom)}</span>`
+    if (/^data:image\//.test(w.icone || '')) { const im = new Image(24, 24); im.src = w.icone; im.alt = ''; b.prepend(im) }
+    b.addEventListener('click', async () => {
+      let a; try { a = await w.connecter() } catch { return annuler() }
+      if (a) choisir(String(a)); else annuler()
+    })
+    zone.append(b)
+  }
+}
+
+// Canal en direct entre le PC et le telephone, le temps d'un QR code (Supabase Realtime).
+// Le message passe d'un appareil a l'autre sans etre enregistre. Seul le code du QR code y donne acces.
+function canal(code, recu, pret) {
+  const sujet = 'realtime:pc-' + code
+  let ws, n, coeur, fini = false
+  const envoyer = (topic, event, payload) => { if (ws.readyState === 1) ws.send(JSON.stringify({ topic, event, payload, ref: String(++n), join_ref: '1' })) }
+  const ouvrir = () => {
+    n = 0; ws = new WebSocket(`${CONFIG.direct.adresse}?apikey=${CONFIG.direct.cle}&vsn=1.0.0`)
+    ws.onopen = () => {
+      envoyer(sujet, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: '' }, postgres_changes: [], private: false } })
+      coeur = setInterval(() => envoyer('phoenix', 'heartbeat', {}), 25000)
+    }
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data)
+      if (m.topic !== sujet) return
+      if (m.event === 'phx_reply' && m.ref === '1' && m.payload.status === 'ok') pret?.()
+      if (m.event === 'broadcast') recu(m.payload.event, m.payload.payload)
+    }
+    ws.onclose = () => { clearInterval(coeur); if (!fini) setTimeout(() => { if (!fini) ouvrir() }, 2000) }
+  }
+  ouvrir()
+  return { dire: (event, payload) => envoyer(sujet, 'broadcast', { type: 'broadcast', event, payload }), fermer() { fini = true; ws.close() } }
+}
+
+/* ---------- relier.html : ouverte par le QR code, dans le wallet du telephone ---------- */
+function demarrerRelier() {
+  const id = (x) => document.getElementById(x), code = new URLSearchParams(location.search).get('pc') || ''
+  const dire = (html, erreur) => { id('msg').innerHTML = html || ''; id('msg').classList.toggle('err', !!erreur) }
+  appliquerLangue()
+  if (!/^[0-9a-f]{32}$/.test(code)) { id('choix').hidden = true; return dire(t('Ce QR code est incomplet. Affiche-en un nouveau sur ton PC.', 'This QR code is incomplete. Show a new one on your computer.'), true) }
+
+  let pc = null, attente, adresse = ''
+  const donner = () => { if (adresse) pc.dire('adresse', { adresse }) }
+  function envoyer(a) {
+    adresse = a; dire(t('Envoi à ton PC…', 'Sending to your computer…'))
+    if (pc) donner(); else pc = canal(code, reponse, donner)
+    clearTimeout(attente)
+    attente = setTimeout(() => dire(t('Ton PC ne répond pas. Vérifie qu’il affiche encore le QR code, puis réessaie.', 'Your computer is not responding. Check that it still shows the QR code, then try again.'), true), 20000)
+  }
+  function reponse(nom, r) {
+    if (nom !== 'resultat' || !adresse) return
+    clearTimeout(attente)
+    if (r?.erreur) return dire(t('La blockchain ne répond pas pour l’instant. Réessaie dans quelques minutes.', 'The blockchain is not responding right now. Try again in a few minutes.'), true)
+    pc.fermer(); id('choix').hidden = true
+    dire(r?.holder ? t('C’est fait ! Les 17 jeux sont débloqués sur ton PC. Tu peux fermer cette page.', 'Done! All 17 games are unlocked on your computer. You can close this page.')
+      : t('Ton wallet est relié à ton PC, mais il ne contient pas encore de $FRANC.', 'Your wallet is linked to your computer, but it holds no $FRANC yet.'))
+  }
+  walletsSolana((trouves) => {
+    boutonsSolana(id('solana'), trouves, (nom) => t('Connecter ' + echapper(nom), 'Connect ' + echapper(nom)), envoyer, () => dire(t('Connexion annulée.', 'Connection cancelled.'), true))
+    if (trouves.size) id('ailleurs').hidden = true
+  })
+  // Un wallet peut mettre un instant a se presenter : on n'annonce son absence qu'ensuite.
+  setTimeout(() => { id('ailleurs').hidden = document.querySelector('#solana button') !== null }, 900)
+  document.querySelectorAll('[data-ouvrir]').forEach((a) => { a.href = ouvrirDans(a.dataset.ouvrir, location.href) })
+}
+
 function demarrerWallet() {
   const id = (x) => document.getElementById(x), msg = id('msg')
   const dire = (html, erreur) => { msg.innerHTML = html || ''; msg.classList.toggle('err', !!erreur) }
@@ -114,44 +213,39 @@ function demarrerWallet() {
     occupe = false; document.querySelectorAll('#choix button,#reverifier').forEach((b) => { b.disabled = false })
     dire(r.erreur ? ERREURS[r.erreur] : '', r.erreur)
     montrer()
+    return r
   }
 
-  // Wallets Solana de ce navigateur. Les extensions s'annoncent toutes seules (norme Wallet Standard) ;
-  // on ne lit que l'adresse publique, sans demander de signature.
-  const trouves = new Map()
-  const ajouter = (nom, icone, connecter) => { if (!trouves.has(nom)) { trouves.set(nom, { icone, connecter }); dessinerSolana() } }
-  const norme = Object.freeze({ register: (...liste) => {
-    for (const w of liste) {
-      const c = w?.features?.['standard:connect']
-      if (c && w.chains?.some((x) => String(x).startsWith('solana:'))) ajouter(String(w.name), w.icon, async () => { const r = await c.connect(); return (r?.accounts || w.accounts)[0]?.address })
-    }
-    return () => {}
-  } })
-  function dessinerSolana() {
-    const zone = id('solana'); zone.replaceChildren()
-    for (const [nom, w] of trouves) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'
-      if (/^data:image\//.test(w.icone || '')) { const im = new Image(24, 24); im.src = w.icone; im.alt = ''; b.append(im) }
-      b.append(nom)
-      b.addEventListener('click', async () => {
-        try { const a = await w.connecter(); if (a) await verifier(String(a)) } catch { dire(t('Connexion annulée.', 'Connection cancelled.'), true) }
-      })
-      zone.append(b)
-    }
-    id('solana-aucun').hidden = trouves.size > 0
+  walletsSolana((trouves) => {
+    boutonsSolana(id('solana'), trouves, (nom) => echapper(nom), verifier, () => dire(t('Connexion annulée.', 'Connection cancelled.'), true))
+    id('solana-aucun').hidden = id('solana-tel').hidden = trouves.size > 0
+  })
+  document.querySelectorAll('[data-ouvrir]').forEach((a) => { a.href = ouvrirDans(a.dataset.ouvrir, location.href.split(/[?#]/)[0]) })
+
+  // QR code : le telephone ouvre relier.html dans son wallet, puis envoie son adresse publique ici.
+  let qr = null
+  function fermerQr() { clearTimeout(qr?.fin); qr?.canal?.fermer(); qr = null; id('qr').hidden = true }
+  async function montrerQr(app) {
+    fermerQr(); dire('')
+    const moi = qr = {}, code = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('')
+    try { await script('js/qrcode.js') } catch { return dire(ERREURS.network, true) }
+    if (qr !== moi) return
+    const page = new URL('relier.html', location.href); page.search = `pc=${code}&lang=${langue}`
+    const dessin = qrcode(0, 'M'); dessin.addData(ouvrirDans(app, page.href)); dessin.make()
+    id('qr-code').innerHTML = dessin.createSvgTag({ scalable: true, margin: 8 })
+    document.querySelectorAll('.qr-app').forEach((s) => { s.textContent = APPLIS[app].nom })
+    id('qr').hidden = false; id('qr').scrollIntoView({ block: 'nearest' })
+    moi.canal = canal(code, async (nom, message) => {
+      const a = String(message?.adresse || '')
+      if (nom !== 'adresse' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a) || occupe) return
+      const r = await verifier(a)
+      moi.canal.dire('resultat', { holder: !!r?.holder, erreur: r?.erreur || '' })
+      // Laisse partir la reponse avant de couper.
+      if (!r?.erreur) setTimeout(() => { if (qr === moi) fermerQr() }, 500)
+    })
+    moi.fin = setTimeout(() => { fermerQr(); dire(t('Ce QR code a expiré. Choisis ton wallet pour en afficher un nouveau.', 'This QR code has expired. Pick your wallet to show a new one.')) }, 300000)
   }
-  const direct = (p) => async () => { const r = await p.connect(); return (r?.publicKey || p.publicKey)?.toString() }
-  function chercherSolana() {
-    addEventListener('wallet-standard:register-wallet', (e) => { try { e.detail(norme) } catch { /* extension mal faite */ } })
-    dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: norme }))
-    // Versions plus anciennes, qui ne s'annoncent pas.
-    setTimeout(() => {
-      if (window.phantom?.solana) ajouter('Phantom', null, direct(window.phantom.solana))
-      if (window.solflare?.isSolflare) ajouter('Solflare', null, direct(window.solflare))
-    }, 400)
-    dessinerSolana()
-  }
-  id('ouvrir-phantom').href = `https://phantom.app/ul/browse/${encodeURIComponent(location.href.split(/[?#]/)[0])}?ref=${encodeURIComponent(location.origin)}`
+  document.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', () => montrerQr(b.dataset.app)))
 
   // TON Connect pese 420 Ko : charge seulement si on le demande.
   let ton = null
@@ -159,7 +253,7 @@ function demarrerWallet() {
     id('ton').disabled = true
     try {
       if (!ton) {
-        await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'js/tonconnect-ui.min.js'; s.onload = ok; s.onerror = ko; document.head.append(s) })
+        await script('js/tonconnect-ui.min.js')
         ton = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: CONFIG.tonManifest, language: 'en', uiPreferences: { theme: 'LIGHT' } })
         ton.onStatusChange((w) => { if (w?.account?.address) verifier(TON_CONNECT_UI.toUserFriendlyAddress(w.account.address)) })
       }
@@ -182,6 +276,5 @@ function demarrerWallet() {
     try { if (ton?.connected) await ton.disconnect(); await window.phantom?.solana?.disconnect?.() } catch { /* deja deconnecte */ }
   })
   document.addEventListener('langue', montrer)
-  chercherSolana()
   montrer()
 }

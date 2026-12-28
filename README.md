@@ -26,7 +26,10 @@ Chaque texte existe deux fois, dans `<… lang="fr">` et `<… lang="en">` : mod
 - **Photos et vidéos** : rien n'est stocké. Au clic, le message s'affiche avec la fenêtre officielle de Telegram.
 - **Francis en promenade** : scénario dans `js/coq.js`, dessin animé par `js/puppet.js` (moteur du Tamagotchi).
 - **Moteurs de recherche** : `plan.py` écrit `sitemap.xml` et `robots.txt`. À relancer après l'ajout d'un jeu ou d'une page. `googlee40ccf59c39a57a1.html` et la balise `google-site-verification` de `index.html` prouvent à Google que le site est à toi : ne pas les supprimer.
-- **Hot Wings** n'apparaît jamais dans le fil général. Après confirmation des 18 ans, la rubrique montre les textes et l'entrée du groupe privé. Les photos restent sur Telegram.
+- **QR code** : sur PC, `wallet.html` affiche un code qui ouvre `relier.html` dans Phantom ou Solflare, sur le téléphone. L'adresse publique revient au PC par un canal temporaire (Supabase Realtime), sans base de données ni signature.
+- **Hot Wings 🔞** n'apparaît jamais dans le fil général. Après confirmation des 18 ans, la rubrique montre les textes de Hot Wings, les actus du groupe privé et son entrée. Les photos restent sur Telegram.
+- **Sous-catégories du groupe privé** : à remplir dans `js/config.js` (`sousCategories`). Telegram n'ouvre les liens que pour les membres.
+- **Pas de nudité dans ce dépôt** : les règles de GitHub peuvent faire fermer le compte, donc les jeux avec.
 
 ## Essayer en local
 

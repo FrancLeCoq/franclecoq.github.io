@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-fr="Relier mon wallet au PC | Le Coq Français" data-en="Link my wallet to the computer | Le Coq Français">Relier mon wallet au PC | Le Coq Français</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F2CBEB">
+<link rel="icon" href="img/icone.png" type="image/png">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/site.js"></script>
+</head>
+<body class="relier">
+<main id="contenu">
+<p class="brand">Le Coq Français</p>
+<section class="panel stack">
+  <h1 class="titre"><span lang="fr">Relier ton wallet à ton PC</span><span lang="en">Link your wallet to your computer</span></h1>
+  <div id="choix" class="stack">
+    <div class="btns" id="solana"></div>
+    <div id="ailleurs" class="stack" hidden>
+      <p lang="fr">Ouvre cette page dans l’application de ton wallet :</p>
+      <p lang="en">Open this page in your wallet’s app:</p>
+      <div class="btns"><a class="btn" data-ouvrir="phantom">Phantom</a><a class="btn" data-ouvrir="solflare">Solflare</a></div>
+    </div>
+    <p class="small" lang="fr">Ton PC reçoit ton adresse publique, rien d’autre. Aucune signature, aucune dépense. Continue seulement si tu as affiché ce QR code toi-même.</p>
+    <p class="small" lang="en">Your computer receives your public address, nothing else. No signature, no spending. Continue only if you displayed this QR code yourself.</p>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+</main>
+<script src="js/pages.js"></script>
+<script>demarrerRelier()</script>
+<noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript.</p></noscript>
+</body>
+</html>
