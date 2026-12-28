@@ -70,6 +70,7 @@ const Coq = (() => {
       document.querySelector('.top').append(lane)
       el = lane.firstChild; el.style.visibility = 'hidden'
       const img = el.firstChild
+      arret = !!document.querySelector('#jeu iframe')   // partie deja lancee : il attend
       const partir = () => { acteur = Puppet.attach(img); attente = .4; new IntersectionObserver((e) => { visible = e[0].isIntersecting }).observe(lane); avant = performance.now(); requestAnimationFrame(image) }
       img.complete ? partir() : img.addEventListener('load', partir, { once: true })
     },
