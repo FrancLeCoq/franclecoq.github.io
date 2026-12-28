@@ -52,13 +52,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes envole{0%{opacity:0;transform:none}15%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 34px)) rotate(var(--r))}}
 
 /* Gabarit */
-.shell{display:grid;grid-template-columns:216px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;padding:0 24px 72px;align-items:start}
+.shell{display:grid;grid-template-columns:238px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;padding:0 24px 72px;align-items:start}
 .side{position:sticky;top:20px;padding-top:6px}
 .side a{display:block;text-decoration:none;color:var(--ink);border-radius:var(--r-s);padding:8px 12px}
 .side a:hover{background:rgba(255,255,255,.32)}
 .side .lv1{font:600 1.12rem/1.3 Fredoka,system-ui,sans-serif;margin-top:6px}
 .side ul{list-style:none;margin:0 0 6px;padding:0 0 0 14px}
-.side ul a{padding:6px 12px;font-weight:700}
+.side ul a{display:flex;gap:9px;text-wrap:balance;padding:6px 10px;font-weight:700;line-height:1.35}
+.side .emo{flex:none;width:1.4em;margin:0;text-align:center}
+.horloge{display:flex;align-items:baseline;padding:0 12px 8px;font:400 3.3rem/1 Bangers,Impact,sans-serif;color:var(--ink)}
+.horloge span{width:.56em;text-align:center}
+.horloge i{width:.3em;text-align:center;font-style:normal}
+.emo{margin-right:.4em;white-space:nowrap}
+.emo svg{display:inline-block;width:1.25em;height:.86em;border-radius:2px;vertical-align:-.04em}
 .side [aria-current]{background:var(--ink);color:#fff}
 .side [aria-current]:hover{background:var(--ink)}
 .side .oui{color:inherit}

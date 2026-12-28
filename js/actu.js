@@ -56,7 +56,7 @@ function ligne(item) {
   const li = document.createElement('li'); li.className = 'c-' + item.rubrique
   const quand = document.createElement('time'); quand.dateTime = item.le; quand.textContent = heure(d)
   const bloc = document.createElement('div'); bloc.className = 'corps'
-  const rub = document.createElement('span'); rub.className = 'rub'; rub.textContent = r[langue]
+  const rub = document.createElement('span'); rub.className = 'rub'; rub.innerHTML = nomRubrique(r)
   if (edition) { const e = document.createElement('em'); e.textContent = ' · ' + edition; rub.append(e) }
   bloc.append(rub)
   if (titre) { const h = document.createElement('h3'); h.textContent = titre; bloc.append(h) }
@@ -67,11 +67,7 @@ function ligne(item) {
   }
   if (/^https:\/\/t\.me\//.test(item.lien)) {
     const pied = document.createElement('div'); pied.className = 'pied-actu'
-    if (item.media === 'protege') {
-      // Photo publiee avec l'anti-copie : Telegram ne la montre que chez lui.
-      const a = document.createElement('a'); a.className = 'voir'; a.href = item.lien; a.target = '_blank'; a.rel = 'noopener'
-      a.textContent = dit('Voir la photo', 'See the photo'); pied.append(a)
-    } else if (item.media) {
+    if (item.media) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'voir'
       b.textContent = item.media === 'video' ? dit('Voir la vidéo', 'Watch the video') : dit('Voir la photo', 'See the photo')
       b.addEventListener('click', () => { b.remove(); pied.before(telegram(item.id)) })
@@ -101,15 +97,16 @@ addEventListener('message', (e) => {
   if (f && d?.event === 'resize' && d.height > 40) f.style.height = Math.min(2000, Math.ceil(d.height)) + 'px'
 })
 
-/* ---------- Hot Wings : apres confirmation de l'age, les textes et l'entree du groupe prive ---------- */
-const GOLDEN = { fr: 'Coq d’or 🔞', en: 'Golden Rooster 🔞' }   // le General du groupe prive, jamais dans le menu ni dans le fil general
+/* ---------- Rubrique 18+ : apres confirmation de l'age, les actus et l'entree du groupe prive ----------
+   Les messages de Hot Wings restent sur Telegram : sans leur photo, ils ne se comprennent pas. */
+const GOLDEN = { e: '🏆🔞', fr: 'Le Poulailler VIP', en: 'Golden Rooster' }   // le General du groupe prive, jamais dans le menu ni dans le fil general
 const hot = { ok: false, items: null }
 function ouvrirHot() { hot.ok = true; afficher(); chargerHot() }
 async function chargerHot() {
   try {
     const rep = await fetch(CONFIG.api + '/site-feed?hot=1')
     if (!rep.ok) throw new Error(rep.status)
-    hot.items = (await rep.json()).items.filter(recent)
+    hot.items = (await rep.json()).items.filter((i) => i.rubrique === 'golden' && recent(i))
   } catch { hot.items ||= [] }
   if (fil.rubrique === 'hot') afficher()
 }
@@ -118,7 +115,7 @@ function afficher() {
   const r = fil.rubrique, zone = $('fil'), chaud = r === 'hot'
   const choisis = chaud ? (hot.ok && hot.items) || [] : fil.items.filter((i) => RUBRIQUES[i.rubrique] && i.rubrique !== 'hot' && recent(i) && (r === 'tout' || i.rubrique === r))
   document.querySelectorAll('[class*="rub-"]').forEach((a) => { a.classList.contains('rub-' + r) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') })
-  $('titre-fil').innerHTML = r === 'tout' ? t('Fil d’actu en direct', 'Live news feed') : t(RUBRIQUES[r].fr, RUBRIQUES[r].en)
+  $('titre-fil').innerHTML = r === 'tout' ? t('Fil d’actu en direct', 'Live news feed') : nomRubrique(RUBRIQUES[r])
   $('avis-hot').hidden = !chaud || hot.ok; $('entree-hot').hidden = !chaud || !hot.ok; $('etat').hidden = chaud
   zone.replaceChildren()
   let jour = '', liste
@@ -180,7 +177,7 @@ function lireAdresse() {
 }
 
 function demarrerActu() {
-  $('puces').innerHTML = `<a class="puce rub-tout" href="#tout">${t('Tout', 'All')}</a>` + Object.entries(RUBRIQUES).map(([id, r]) => `<a class="puce rub-${id}" href="#${id}">${t(r.fr, r.en)}</a>`).join('')
+  $('puces').innerHTML = `<a class="puce rub-tout" href="#tout">${t('Tout', 'All')}</a>` + Object.entries(RUBRIQUES).map(([id, r]) => `<a class="puce rub-${id}" href="#${id}">${nomRubrique(r)}</a>`).join('')
   // Trois jeux differents chaque jour.
   const n = Math.floor(Date.now() / 86400000)
   $('rail-jeux').innerHTML = [0, 1, 2].map((i) => JEUX[(n * 3 + i) % JEUX.length]).map((j) =>

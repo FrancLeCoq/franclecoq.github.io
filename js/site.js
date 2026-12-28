@@ -13,14 +13,16 @@ const ICONES = {
 const NOMS_RESEAUX = { facebook: 'Facebook', x: 'X', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', telegram: 'Telegram' }
 
 const RUBRIQUES = {
-  world: { fr: 'Perchoir du monde', en: 'World Roost' },
-  french: { fr: 'Cocorico France', en: 'French Coop' },
-  f1: { fr: 'Formule 1', en: 'F1' },
-  motogp: { fr: 'Moto GP', en: 'MotoGP' },
-  crypto: { fr: 'Couvée crypto', en: 'Crypto Coop' },
-  francis: { fr: 'Le mot de Francis', en: 'Posts by Francis' },
-  hot: { fr: 'Ailes piquantes 🔞', en: 'Hot Wings 🔞' },
+  world: { e: '🌍', fr: 'Le Monde vu du Poulailler', en: 'World Roost' },
+  french: { e: '🇫🇷', fr: 'Le Poulailler Bleu-Blanc-Rouge', en: 'French Coop' },
+  f1: { e: '🏎️', fr: 'Formule 1', en: 'F1' },
+  motogp: { e: '🏍️', fr: 'Moto GP', en: 'MotoGP' },
+  crypto: { e: '🪙', fr: 'La Crypto-Basse-Cour', en: 'Crypto Coop' },
+  francis: { e: '🐓', fr: 'Le Micro du Coq', en: 'Posts by Francis' },
+  hot: { e: '🔞', fr: 'Le Poulailler Interdit', en: 'Hot Wings' },
 }
+// Windows n'a pas d'emoji drapeau (il ecrit « FR ») : on montre le drapeau dessine du site.
+const nomRubrique = (r) => `<span class="emo" aria-hidden="true">${r.e === '🇫🇷' ? DRAPEAUX.fr : r.e}</span>${t(r.fr, r.en)}`
 
 /* ---------- Memoire locale (jamais bloquante : navigation privee, stockage plein...) ---------- */
 const memoire = {
@@ -131,6 +133,13 @@ const TRAITS = {
   nous: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c.6-4 4-6 8-6s7.4 2 8 6"/>',
 }
 
+// L'heure du visiteur, un chiffre par case pour que rien ne bouge d'une seconde a l'autre.
+function battreHeure(cases) {
+  const d = new Date(), chiffres = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')
+  cases.forEach((c, i) => { if (c.textContent !== chiffres[i]) c.textContent = chiffres[i] })
+  setTimeout(battreHeure, 1005 - d.getMilliseconds(), cases)
+}
+
 function monterPage(page) {
   const lien = (href, texte, actif, classe = '') => `<a href="${href}" class="${classe}"${actif ? ' aria-current="page"' : ''}>${texte}</a>`
   const reseaux = Object.entries(CONFIG.reseaux).filter(([, url]) => /^https:\/\//.test(url)).map(([nom, url]) =>
@@ -153,14 +162,16 @@ function monterPage(page) {
   shell.className = 'shell'
   contenu.replaceWith(shell)
   shell.innerHTML = `<nav class="side" data-label-fr="Menu principal" data-label-en="Main menu">
+    <div class="horloge" aria-hidden="true"><span></span><span></span><i>:</i><span></span><span></span><i>:</i><span></span><span></span></div>
     ${lien('index.html#tout', t('Fil d’actu en direct', 'Live news feed'), false, 'lv1 rub-tout')}
-    <ul>${Object.entries(RUBRIQUES).map(([id, r]) => `<li>${lien('index.html#' + id, t(r.fr, r.en), false, 'rub-' + id)}</li>`).join('')}</ul>
+    <ul>${Object.entries(RUBRIQUES).map(([id, r]) => `<li>${lien('index.html#' + id, nomRubrique(r), false, 'rub-' + id)}</li>`).join('')}</ul>
     ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux', 'lv1')}
     ${lien('franc.html', '$FRANC', page === 'franc', 'lv1')}
     <ul><li>${lien('wallet.html', '<span class="etat-wallet"></span>', page === 'wallet')}</li></ul>
     ${lien('nous.html', t('Qui sommes-nous ?', 'About us'), page === 'nous', 'lv1')}
   </nav>`
   shell.append(contenu)
+  battreHeure(shell.querySelectorAll('.horloge span'))
 
   const onglet = (id, href, texte, actif) => `<a href="${href}"${actif ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TRAITS[id]}</svg>${texte}</a>`
   const pied = document.createElement('div')

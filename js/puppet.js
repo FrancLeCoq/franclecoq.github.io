@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════════
 // PUPPET — Copie du moteur du Tamagotchi (tamagotchi/js/puppet.js) pour le coq de l'en-tête.
-// Seules différences : les chemins d'images, plus de place au-dessus de sa tête, et le geste « vol ».
+// Seules différences : les chemins d'images, plus de place au-dessus de sa tête, le geste « vol » et les
+// ailes déployées (pose wo, wa, wb, wl ; dessinées par a.deco, voir coq.js).
 //
 // Anime les personnages à partir de leur image unique.
 //
@@ -177,6 +178,8 @@ var Puppet=(function(){
         r.img=new Image();r.img.onload=got;
         r.rel=new Image();r.rel.onload=got;r.rel.onerror=function(){r.rel=null;got();}; // sans relief : le dessin reste plat
         r.img.src=r.src;r.rel.src='img/coq/'+name+'.jpg';
+        // Corps sans l'aile repliée : deux retouches posées sur le dessin et sur son relief
+        if(r.bare)r.bare=r.bare.map(function(b){var im=new Image();im.src=b[0];return {im:im,x:b[1],y:b[2],w:b[3],h:b[4]};});
         return rigs[name]=r;
     }
     function rigName(src){return (src||'').split('/').pop().replace(/\.png.*$/,'');}
@@ -234,9 +237,9 @@ var Puppet=(function(){
     // ═══════════════════════════════════════════════════════
     // Largeur pendant un demi-tour : on passe par une silhouette « de face », jamais par une tranche
     function turnW(f){return (f<0?-1:1)*Math.max(.44,Math.abs(f));}
-    function newPose(){return {yb:0,yh:0,ph:0,bx:0,by:0,br:0,bsx:1,bsy:1,hx:0,hy:0,hr:0,fx:0,fy:0,tr:0,wr:0,ws:0,cr:0,lid:-1,jump:0,gx:0,gy:0,gr:0,feet:[{x:0,y:0,r:0},{x:0,y:0,r:0},{x:0,y:0,r:0},{x:0,y:0,r:0}]};}
+    function newPose(){return {yb:0,yh:0,ph:0,bx:0,by:0,br:0,bsx:1,bsy:1,hx:0,hy:0,hr:0,fx:0,fy:0,tr:0,wr:0,ws:0,wo:0,wa:0,wb:0,wl:0,cr:0,lid:-1,jump:0,gx:0,gy:0,gr:0,feet:[{x:0,y:0,r:0},{x:0,y:0,r:0},{x:0,y:0,r:0},{x:0,y:0,r:0}]};}
     function resetPose(p){
-        p.bx=p.by=p.br=p.hx=p.hy=p.hr=p.fx=p.fy=p.tr=p.wr=p.ws=p.cr=p.jump=p.gx=p.gy=p.gr=p.yb=p.yh=p.ph=0;p.bsx=p.bsy=1;p.lid=-1;
+        p.bx=p.by=p.br=p.hx=p.hy=p.hr=p.fx=p.fy=p.tr=p.wr=p.ws=p.wo=p.wa=p.wb=p.wl=p.cr=p.jump=p.gx=p.gy=p.gr=p.yb=p.yh=p.ph=0;p.bsx=p.bsy=1;p.lid=-1;
         for(var i=0;i<4;i++)p.feet[i].x=p.feet[i].y=p.feet[i].r=0;
     }
     function lidTo(p,v,w){p.lid=Math.max(p.lid,-1+(v+1)*w);}
@@ -275,19 +278,29 @@ var Puppet=(function(){
 
     // Gestes : jouent une fois ; u va de 0 à 1, s = secondes écoulées
     var GESTURES={
-        // Il bat des ailes, décolle, s'aperçoit qu'il ne sait pas voler, et finit le bec par terre (secondes : voir coq.js)
-        vol:{d:4.1,f:function(p,u,s){
-            var c=ss(0,.16,s)*(1-ss(.2,.32,s)),q=clamp((s-.24)/1.7,0,1),air=s>.24&&s<1.94?1:0,i;
-            var h=q<.5?ss(-.12,.5,q):(q<.72?1:1-Math.pow((q-.72)/.28,2)),panic=ss(.46,.56,q)*(1-ss(.72,.8,q)),o=.5-.5*Math.cos(s*TAU*(6+4*panic));
-            p.by+=26*c;p.bsy-=.07*c;p.bsx+=.05*c;
+        // Il déploie ses ailes, prend son élan, bat des ailes, s'aperçoit qu'il ne sait pas voler, et finit le
+        // bec par terre. t=0 au moment où il plie les pattes ; il a ouvert ses ailes juste avant (durées : voir coq.js).
+        vol:{d:5.1,f:function(p,u,s){
+            var t=s-.75,q=clamp((t-.24)/1.95,0,1),air=t>.24&&t<2.19?1:0,i;
+            var c=ss(-.2,.1,t)*(1-ss(.18,.3,t)),fier=ss(-.72,-.45,t)*(1-ss(-.22,0,t));
+            var h=q<.5?ss(-.12,.5,q):(q<.72?1:1-Math.pow((q-.72)/.28,2)),panic=ss(.42,.52,q)*(1-ss(.72,.79,q)),fall=ss(.72,.84,q);
+            // Battement : phase qui accélère quand il panique. Le coup vers le bas le soulève.
+            var fl=air||t>0?TAU*(3.1*Math.max(0,t-.1)+3.6*Math.pow(Math.max(0,q-.42),1.3)*2):0,beat=Math.cos(fl),mv=Math.sin(fl);
+            p.by+=30*c-9*fier;p.bsy+=.03*fier-.08*c;p.bsx+=.05*c;p.hr-=.1*fier;p.hy-=8*fier;p.tr+=.12*fier;
             if(air){
-                p.jump+=(330+12*Math.sin(s*TAU*3)*(1-panic))*h;p.wr+=.25+1.15*o;p.ws+=.14*o;p.tr+=.25;
-                p.br+=-.16*(1-ss(.4,.55,q))+.95*ss(.74,1,q);p.hr+=.38*panic-.12*(1-ss(.4,.55,q));p.hy+=10*panic;lidTo(p,-.6,Math.max(panic,ss(.72,.8,q)));
-                for(i=0;i<4;i++){p.feet[i].x+=30*Math.sin(s*TAU*4+i*Math.PI);p.feet[i].y-=12+10*Math.cos(s*TAU*4+i*Math.PI);p.feet[i].r+=.4;}
+                p.jump+=(330+15*mv*(1-panic)*(1-fall))*h;p.tr+=.25+.08*mv;
+                p.br+=-.16*(1-ss(.4,.55,q))+.95*ss(.76,1,q)+.05*Math.sin(t*23)*panic;p.hr+=.38*panic-.12*(1-ss(.4,.55,q));p.hy+=10*panic;lidTo(p,-.6,Math.max(panic,ss(.72,.8,q)));
+                for(i=0;i<4;i++){p.feet[i].x+=30*Math.sin(t*TAU*4+i*Math.PI);p.feet[i].y-=12+10*Math.cos(t*TAU*4+i*Math.PI);p.feet[i].r+=.4;}
             }
-            var flat=ss(1.9,1.99,s)*(1-ss(3.05,3.7,s)),bump=Math.sin(clamp((s-1.98)/.28,0,1)*Math.PI);
-            p.br+=1.2*flat;p.by+=(38-34*bump)*flat;p.bx-=20*flat;p.hr-=.5*flat;p.hx+=16*flat;p.wr+=(.75+.1*Math.sin(s*9))*flat;p.tr+=.35*bump*flat;lidTo(p,.8,flat*(1-ss(2.7,2.9,s)));
-            for(i=0;i<4;i++){p.feet[i].x-=(78+14*Math.sin(s*13+i*3))*flat;p.feet[i].y-=(26+(i%2?16:0))*flat;p.feet[i].r+=.9*flat;}
+            var flat=ss(2.15,2.24,t)*(1-ss(3.3,3.95,t)),bump=Math.sin(clamp((t-2.23)/.28,0,1)*Math.PI);
+            p.br+=1.2*flat;p.by+=(38-34*bump)*flat;p.bx-=20*flat;p.hr-=.5*flat;p.hx+=16*flat;p.tr+=.35*bump*flat;lidTo(p,.8,flat*(1-ss(2.95,3.15,t)));
+            for(i=0;i<4;i++){p.feet[i].x-=(78+14*Math.sin(t*13+i*3))*flat;p.feet[i].y-=(26+(i%2?16:0))*flat;p.feet[i].r+=.9*flat;}
+            // Ailes. wo : ouverture ; wa, wb : levée de la proche et de la lointaine ; wl : retard des plumes
+            var fly=ss(0,.12,t)*(1-fall)*(1-flat),up=ss(-.72,-.36,t)*(1-ss(0,.12,t));
+            p.wo=ss(-.72,-.4,t)*(1-ss(3,3.55,t))*(1-.2*fly*ss(.1,-.9,mv)*(1-panic*.5));
+            p.wa=up*(.62+.05*Math.sin(t*17))+fly*(.2+(.78-.2*panic)*beat)+fall*(1-flat)*(.95+.12*Math.sin(t*41))+flat*(.2+.42*bump);
+            p.wb=up*(.62+.05*Math.sin(t*17+.6))+fly*(.2+(.78-.2*panic)*Math.cos(fl-1.5*panic))+fall*(1-flat)*(1.02+.12*Math.sin(t*37))+flat*(1.12+.25*bump);
+            p.wl=fly*mv*.34-fall*(1-flat)*.4+flat*.1*Math.sin(t*9)*(1-ss(2.7,3,t));
         }},
         peck:{d:2,f:function(p,u){
             var e=hold(u,.2,.8),q=fract(clamp((u-.2)/.6,0,.999)*3),tap=(u>.2&&u<.8)?(q<.3?ss(0,.3,q):1-ss(.3,.8,q)):0;
@@ -637,7 +650,7 @@ var Puppet=(function(){
         return !!gl;
     }
     // Contexte perdu (fréquent au retour d'arrière-plan sur mobile) : on repasse sur l'image simple
-    function dropGL(){dead=true;for(var k in rigs)rigs[k].tex=rigs[k].bump=rigs[k].mesh=null;}
+    function dropGL(){dead=true;for(var k in rigs)rigs[k].tex=rigs[k].bump=rigs[k].tex2=rigs[k].bump2=rigs[k].mesh=null;}
     function setupGL(){
         function sh(t,s){var h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);return h;}
         var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);
@@ -678,18 +691,27 @@ var Puppet=(function(){
             r.mesh={vb:vb,ib:ib,n:m.i.length};r.tex=t;return true;
         }catch(e){dead=true;return false;} // ex. page ouverte en file:// : l'image ne peut pas être lue
     }
+    // Dessin sans l'aile repliée, préparé au premier envol
+    function bareTex(r){
+        if(!r.bare||r.tex2)return r.tex2;
+        for(var i=0;i<r.bare.length;i++)if(!r.bare[i].im.complete||!r.bare[i].im.naturalWidth)return null;
+        function mix(img,b){var c=document.createElement('canvas'),x;c.width=r.w;c.height=r.h;x=c.getContext('2d');x.drawImage(img,0,0,r.w,r.h);x.clearRect(b.x,b.y,b.w,b.h);x.drawImage(b.im,b.x,b.y,b.w,b.h);return c;}
+        r.bump2=r.rel?texture(r,mix(r.rel,r.bare[1]),256,r.w/r.h>.85?256:512,false):null;
+        return r.tex2=texture(r,mix(r.img,r.bare[0]),512,r.w/r.h>.85?512:1024,true);
+    }
     var jaw=new Float32Array(24);
     // Lumière du moment. Le jeu remplace Puppet.light par celle du ciel ; STUDIO sert hors du décor (écrans, menus).
     var STUDIO={dir:[-.42,-.62,.66],sun:[.6,.58,.54],sky:[.62,.64,.68],ground:[.5,.47,.43],rim:[.5,.55,.65],wet:0,snow:0,flash:0,wind:0,shade:[0,.2,.3]},light=STUDIO;
     // flat : silhouette noire et floue, pour l'ombre portée
     function drawGL(a,flat){
         var r=a.rig,p=a.pose,m=r.mesh,V=a.cell,u=r.u,up=V===r.view?p.jump*u:0,l=a.indoor?STUDIO:light;
-        gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,r.bump||r.tex);
-        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,r.tex);
+        var bare=p.wo>.1&&bareTex(r);
+        gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bare&&r.bump2||r.bump||r.tex);
+        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,bare||r.tex);
         gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);
         gl.vertexAttribPointer(A.a_p,2,gl.FLOAT,false,56,0);gl.vertexAttribPointer(A.a_i,4,gl.FLOAT,false,56,8);
         gl.vertexAttribPointer(A.a_w,4,gl.FLOAT,false,56,24);gl.vertexAttribPointer(A.a_x,4,gl.FLOAT,false,56,40);
-        solve(r,p);if(!flat){trackTears(a);trackDome(a);}gl.uniform3fv(U.u_b,B);
+        solve(r,p);if(!flat){trackTears(a);trackDome(a);trackWings(a);}gl.uniform3fv(U.u_b,B);
         var f=turnW(a.face),hw=(V[2]-V[0])/2,hh=(V[3]-V[1])/2,gust=l.wind||0;
         gl.uniform4f(U.u_r,f/hw,-1/hh,(r.w/2-V[0]-hw-f*r.w/2)/hw,(V[1]+hh+up)/hh);
         gl.uniform2f(U.u_f,p.fx*u*.55,p.fy*u*.55);
@@ -713,6 +735,14 @@ var Puppet=(function(){
         gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
     }
 
+    // Épaules : où accrocher les ailes déployées [proche, lointaine]
+    function trackWings(a){
+        var r=a.rig,s=r.shoulder;a.arms=a.pose.wo>0&&s?s.map(function(q){return [apX(BODY,q[0],q[1]),apY(BODY,q[0],q[1])];}):null;
+    }
+    function drawWing(it,far){
+        var a=it.a,r=a.rig,q=a.arms&&a.arms[far];if(!q||!a.deco)return;
+        var c=it.ctx,k=it.k;c.save();c.translate(it.x+(q[0]-r.w/2)*k*turnW(a.face),it.y+(q[1]-r.gy-a.pose.jump*r.u)*k);c.scale(k*turnW(a.face)*(far?1:-1),k);a.deco(c,a.pose,far);c.restore();
+    }
     // Où se trouve un point du dessin une fois le personnage en mouvement (mêmes os que le maillage)
     function place(r,p,x,y){
         var k=weights(r,x,y),q=0,X=0,Y=0,i,w;x+=p.fx*r.u*k.face;y+=p.fy*r.u*k.face;
@@ -899,9 +929,9 @@ var Puppet=(function(){
             var from=snapshot(batch.length+1);
             for(i=0;i<batch.length;i++){ // dans l'ordre reçu : les plus proches par-dessus
                 it=batch[i];r=it.a.rig;V=it.a.cell;
-                shadow(it.ctx,it.a,it.x,it.y,it.k,from,it);
+                shadow(it.ctx,it.a,it.x,it.y,it.k,from,it);drawWing(it,1);
                 it.ctx.drawImage(from,it.gx,it.gy,it.gw,it.gh,it.x+(V[0]-r.w/2)*it.k,it.y+(V[1]-r.gy-(V===r.view?0:it.a.pose.jump*r.u))*it.k,(V[2]-V[0])*it.k,(V[3]-V[1])*it.k);
-                drawTears(it);drawDome(it);
+                drawWing(it,0);drawTears(it);drawDome(it);
             }
             batch=[];area=0;
         }
