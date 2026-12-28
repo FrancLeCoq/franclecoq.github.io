@@ -17,12 +17,6 @@ const CONFIG = {
   // qui demande l'age et donne une invitation personnelle.
   groupePrive: 'https://t.me/FrancisLeCoqBot?start=spicy',
   groupeMembre: 'https://t.me/c/3962771717/1',
-  // Sous-categories du groupe prive, montrees apres les 18 ans. Telegram n'ouvre que celles d'un membre.
-  // Une ligne par sujet, avec le lien copie dans Telegram. La liste reste cachee tant qu'elle est vide.
-  //   { fr: 'Nom', en: 'Name', lien: 'https://t.me/c/3962771717/123' },
-  sousCategories: [
-  ],
-
   solana: {
     contrat: 'AacckLUizxHFpSGdcN9ppEfv2UCbdqZspEhHeR8Gpump',
     acheter: 'https://pump.fun/coin/AacckLUizxHFpSGdcN9ppEfv2UCbdqZspEhHeR8Gpump',

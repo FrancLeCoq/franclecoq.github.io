@@ -29,7 +29,6 @@ Chaque texte existe deux fois, dans `<… lang="fr">` et `<… lang="en">` : mod
 - **QR code** : sur PC, `wallet.html` affiche un code qui ouvre `relier.html` dans Phantom ou Solflare, sur le téléphone. L'adresse publique revient au PC par un canal temporaire (Supabase Realtime), sans base de données ni signature.
 - **Le Poulailler Interdit 🔞** n'apparaît jamais dans le fil général. Après confirmation des 18 ans, la rubrique montre les actus du groupe privé (Le Poulailler VIP) et son entrée. Les messages de Hot Wings ne sont pas repris : leurs photos ne sortent pas de Telegram, et ils ne se comprennent pas sans elles.
 - **Noms des rubriques** : `RUBRIQUES` dans `js/site.js`. En français, ils diffèrent des sujets Telegram (Le Monde vu du Poulailler = World Roost, Le Poulailler Bleu-Blanc-Rouge = French Coop, La Crypto-Basse-Cour = Crypto Coop, Le Micro du Coq = posts de Francis, Le Poulailler Interdit = Hot Wings, Le Poulailler VIP = Golden Rooster).
-- **Sous-catégories du groupe privé** : à remplir dans `js/config.js` (`sousCategories`). Telegram n'ouvre les liens que pour les membres.
 - **Pas de nudité dans ce dépôt** : les règles de GitHub peuvent faire fermer le compte, donc les jeux avec.
 
 ## Essayer en local
