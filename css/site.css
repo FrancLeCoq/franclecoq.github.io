@@ -290,7 +290,12 @@ label{font-weight:800;display:block;margin-bottom:6px}
 .histoire p + p,.histoire h2 + p{margin-top:12px}
 .histoire h2{margin-top:32px}
 @media (min-width:1121px){.nous{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}.nous .panel{margin:0}.nous .frise li{grid-template-columns:1fr;gap:0}}
-.portrait{float:right;width:170px;margin:-6px 0 12px 26px}
+.portrait{position:relative;float:right;width:170px;margin:-2px 8px 30px 34px}
+.portrait img{display:block;width:100%;height:auto}
+body:has(.portrait){overflow-x:hidden}   /* ses ailes ouvertes n'elargissent pas la page */
+/* Meme dessin que l'image, avec ses marges : 427 x 640 autour de 361 x 531 */
+.portrait .anime{position:absolute;left:-3.878%;top:-3.955%;width:118.283%;max-width:none;opacity:0}
+.portrait .puppet-canvas{pointer-events:none}
 .frise{list-style:none;margin:14px 0 0;padding:0}
 .frise li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
 .frise li:last-child{border-bottom:0}
@@ -339,7 +344,7 @@ label{font-weight:800;display:block;margin-bottom:6px}
   #onglet{display:none}
   .duo,.acces{grid-template-columns:1fr}
   .vitrine{grid-template-columns:minmax(0,1fr) 84px;gap:14px}
-  .portrait{width:112px;margin-left:16px}
+  .portrait{width:min(112px,27vw);margin:-2px 12px 22px 24px}
   .frise li{grid-template-columns:1fr;gap:0}
   .pied{padding-bottom:104px}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}

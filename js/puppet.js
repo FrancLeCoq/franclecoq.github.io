@@ -2,7 +2,7 @@
 // PUPPET — Copie du moteur du Tamagotchi (tamagotchi/js/puppet.js) pour le coq de l'en-tête.
 // Seules différences : les chemins d'images, plus de place au-dessus de sa tête, les ailes
 // déployées (pose wo, wa, wb, wl ; dessinées par a.deco, voir coq.js), le bec qui s'ouvre (pose bo) et les
-// gestes « vol », « baille », « pousse », « balaie », « ramasse », « bond ».
+// gestes « vol », « baille », « deploie », « dandine », « pousse », « balaie », « ramasse », « bond ».
 //
 // Anime les personnages à partir de leur image unique.
 //
@@ -307,6 +307,19 @@ var Puppet=(function(){
         baille:{d:3.2,f:function(p,u,s){
             var a=ss(0,.3,u)*(1-ss(.66,.84,u)),o=ss(.12,.34,u)*(1-ss(.6,.74,u)),v=Math.sin(s*TAU*4)*o,c=Math.sin(clamp((u-.8)/.14,0,1)*Math.PI);
             p.by-=9*a;p.bsy+=.035*a;p.hy-=15*a;p.hr-=.27*a+.012*v;p.br-=.05*a;p.wr+=.16*a;p.tr+=.14*a;p.bo+=o*(.95+.04*v)+.3*c;p.hy+=5*c;lidTo(p,.82,ss(.06,.2,u)*(1-ss(.84,.97,u)));
+        }},
+        // Sur place : il se tasse, ouvre grand ses ailes, les agite avec fierté, puis les range
+        deploie:{d:4.6,f:function(p,u,s){
+            var o=ss(.07,.27,u)*(1-ss(.82,.97,u)),c=ss(0,.07,u)*(1-ss(.09,.2,u)),e=ss(.27,.36,u)*(1-ss(.72,.82,u)),f=s*TAU*1.55,b=Math.sin(f)*e;
+            p.by+=16*c-(12+3*b)*o;p.bsy+=.04*o-.05*c;p.bsx+=.03*c-.008*o;p.hy+=6*c-13*o;p.hr-=.13*o;p.tr+=.24*o+.07*b;
+            p.wo=o;p.wa=o*(1+.2*b);p.wb=o*(1.04+.2*Math.sin(f-.35)*e);p.wl=.24*Math.cos(f)*e-.2*ss(.82,.9,u)*o;lidTo(p,.8,ss(.3,.4,u)*(1-ss(.5,.58,u)));
+        }},
+        // Il se dandine d'une patte sur l'autre : le corps bascule, la patte libre se lève, la queue suit
+        dandine:{d:4.4,f:function(p,u,s,a){
+            var e=hold(u,.13,.86),f=s*TAU*.95,o=Math.sin(f),L=a.rig.legs,m=0,i;
+            for(i=0;i<L.length;i++)m+=L[i].a[0]/L.length;
+            p.bx+=15*o*e;p.br+=.075*o*e;p.by+=(5-7*o*o)*e;p.hr-=.05*o*e;p.hx+=5*Math.sin(f-.5)*e;p.tr+=.17*Math.sin(f-.9)*e;p.wr+=.13*(.5+.5*Math.sin(2*f))*e;
+            for(i=0;i<L.length;i++){var l=Math.pow(Math.max(0,L[i].a[0]<m?o:-o),1.4)*e;p.feet[i].y-=20*l;p.feet[i].r+=.2*l;}
         }},
         // Accroupi, il se concentre et force (caca) ; elle aussi (œuf). Ça sort à u=.62, avec un petit bond
         pousse:{d:2.6,f:function(p,u,s){

@@ -57,6 +57,31 @@ const Ailes = (() => {
   return { dessiner }
 })()
 
+/* ---------- Son portrait (« Qui sommes-nous ? ») : il reste sur place, ouvre ses ailes, se dandine, baille ---------- */
+function animerPortrait() {
+  const cadre = document.querySelector('.portrait'), fixe = cadre?.querySelector('img')
+  if (!fixe) return
+  // Le dessin anime se pose exactement sur l'image, qui reste la tant qu'il n'est pas pret.
+  const img = new Image(427, 640); img.className = 'anime'; img.alt = ''
+  img.onload = () => {
+    cadre.append(img)
+    const a = Puppet.attach(img), DUREE = { deploie: 4.6, dandine: 4.4, baille: 3.2 }
+    a.deco = Ailes.dessiner; a.hidden = true
+    let suite = ['deploie', 'dandine', 'baille'], dernier = '', reste = 1.3, avant = 0
+    new IntersectionObserver((e) => { a.hidden = !e[0].isIntersecting }).observe(cadre)   // hors de l'ecran, il se repose
+    requestAnimationFrame(function image(now) {
+      requestAnimationFrame(image)
+      const dt = Math.min(.05, (now - avant) / 1000); avant = now
+      if (a.gl) fixe.style.opacity = 0
+      if (a.hidden || !a.gl || (reste -= dt) > 0) return
+      // Tous les gestes a chaque tour, dans le desordre, jamais deux fois le meme d'affilee.
+      if (!suite.length) do suite = Object.keys(DUREE).sort(() => Math.random() - .5); while (suite[0] === dernier)
+      dernier = suite.shift(); a.play(dernier); reste = DUREE[dernier] + 1.2 + Math.random() * 1.8
+    })
+  }
+  img.src = 'img/coq/coq_adulte.png'
+}
+
 /* ---------- La petite vie de Francis : six actes a la suite, puis il s'endort ---------- */
 const Coq = (() => {
   const alea = (a, b) => a + Math.random() * (b - a), auHasard = (l) => l[Math.floor(Math.random() * l.length)]
@@ -340,6 +365,7 @@ const Coq = (() => {
   return {
     demarrer() {
       if (lane || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+      animerPortrait()
       lane = document.createElement('div'); lane.className = 'piste'; lane.setAttribute('aria-hidden', 'true')
       document.querySelector('.top').append(lane)
       P = creer('poule_adulte.webp', 'poule', 427, 640); F = creer('coq_adulte.png', 'francis', 427, 640); C = creer('chantal.webp', 'chantal', 467, 700); Q = creer('poussin.webp', 'poussin', 427, 640)
