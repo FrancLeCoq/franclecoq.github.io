@@ -25,7 +25,7 @@ Chaque texte existe deux fois, dans `<… lang="fr">` et `<… lang="en">` : mod
 - **PC et Telegram séparés** : la connexion du site reste dans le navigateur, celle de Telegram dans la base (`link-wallet`). Le même wallet peut servir partout, aucun ne déconnecte l'autre.
 - **Photos et vidéos** : rien n'est stocké. Au clic, le message s'affiche avec la fenêtre officielle de Telegram.
 - **Francis en promenade** : scénario dans `js/coq.js`, dessin animé par `js/puppet.js` (moteur du Tamagotchi).
-- **Moteurs de recherche** : `plan.py` écrit `sitemap.xml` et `robots.txt`. À relancer après l'ajout d'un jeu ou d'une page.
+- **Moteurs de recherche** : `plan.py` écrit `sitemap.xml` et `robots.txt`. À relancer après l'ajout d'un jeu ou d'une page. `googlee40ccf59c39a57a1.html` et la balise `google-site-verification` de `index.html` prouvent à Google que le site est à toi : ne pas les supprimer.
 - **Hot Wings** n'apparaît jamais dans le fil général. Après confirmation des 18 ans, la rubrique montre les textes et l'entrée du groupe privé. Les photos restent sur Telegram.
 
 ## Essayer en local
