@@ -14,7 +14,7 @@ const NOMS_RESEAUX = { facebook: 'Facebook', x: 'X', instagram: 'Instagram', tik
 
 const RUBRIQUES = {
   world: { e: '🌍', fr: 'Le Monde vu du Poulailler', en: 'World Roost' },
-  french: { e: '🇫🇷', fr: 'Le Poulailler Bleu-Blanc-Rouge', en: 'French Coop' },
+  french: { e: '🇫🇷', fr: 'Le Poulailler <span class="nb">Bleu-Blanc-Rouge</span>', en: 'French Coop' },
   f1: { e: '🏎️', fr: 'Formule 1', en: 'F1' },
   motogp: { e: '🏍️', fr: 'Moto GP', en: 'MotoGP' },
   crypto: { e: '🪙', fr: 'La Crypto-Basse-Cour', en: 'Crypto Coop' },
