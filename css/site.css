@@ -308,6 +308,7 @@ label{font-weight:800;display:block;margin-bottom:6px}
   .bourse .court{display:inline}
 }
 @media (max-width:1120px){.actu{grid-template-columns:minmax(0,1fr)}.rail{display:none}}
+@media (max-width:360px){.bourse b{font-size:1.05rem!important}}
 @media (max-width:860px){
   .coq{width:60px;bottom:-12px}
   .coq.poule{width:57px;bottom:-9px}
@@ -315,9 +316,14 @@ label{font-weight:800;display:block;margin-bottom:6px}
   .coq.poussin{width:35px;bottom:-4px}
   .shell{display:block;padding:0 14px 40px}
   .side,.horloge{display:none}
-  .top{padding:60px 12px 14px}
-  .bourse{top:8px;left:16px;right:auto;justify-items:start;text-align:left}
-  .lang{top:6px;right:8px}
+  /* Telephone : le titre, les reseaux, puis le wallet et les drapeaux sur une meme ligne */
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:16px 16px 12px}
+  .brand,.socials{grid-column:1/-1}
+  .brand{order:1;justify-self:center}
+  .socials{order:2}
+  .bourse,.lang{position:static;margin-top:14px}
+  .bourse{order:3;justify-items:start;text-align:left}
+  .lang{order:4;margin-right:-7px}
   .panel{padding:20px 18px}
   .perche{width:62px;right:14px}
   .puces{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 0;padding:2px 18px 8px;scrollbar-width:none}

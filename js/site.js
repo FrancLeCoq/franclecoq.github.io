@@ -222,6 +222,6 @@ function monterPage(page) {
   appliquerLangue()
   portefeuille.entretenir()
   // Francis arrive une fois la page prete, pour ne rien ralentir.
-  const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=6').then(() => f('js/coq.js?v=6')).then(() => Coq.demarrer()).catch(() => {}) }
+  const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=6').then(() => f('js/coq.js?v=7')).then(() => Coq.demarrer()).catch(() => {}) }
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (document.readyState === 'complete' ? venir() : addEventListener('load', venir))
 }

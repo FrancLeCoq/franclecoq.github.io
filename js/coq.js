@@ -165,6 +165,11 @@ const Coq = (() => {
   const venir = (part, v) => { if (!F.la) entre(F, -F.l, 1); return marcher(F, () => W * part, v) }
   // Son coin a lui : juste a droite de l'horloge ; sans horloge (telephone), tout au bord.
   const coin = () => { const h = document.querySelector('.horloge')?.getBoundingClientRect(); return h?.width ? h.right + F.l * .55 : W > 700 ? W * .12 : F.l * .44 }
+  // La ou il dort. Sur telephone : entre le wallet et les drapeaux, pour ne cacher ni l'un ni les autres.
+  const lit = () => {
+    const bord = (s) => document.querySelector(s)?.getBoundingClientRect(), h = bord('.horloge'), w = bord('.bourse b'), d = bord('.lang')
+    return h?.width || !w?.width || !d?.width || d.left < w.right ? coin() : (w.right + d.left) / 2
+  }
   // De quel cote il a le plus de place : c'est de la qu'arrivent les autres.
   const large = () => (F.x < W / 2 ? 1 : -1)
 
@@ -301,7 +306,7 @@ const Coq = (() => {
 
   // Tout est joue : il regagne son coin et dort, jusqu'a ce que le visiteur reprenne sa navigation.
   async function finir() {
-    await marcher(F, coin, 46); F.a.look(1); F.a.setMood(false); F.a.setState('idle')
+    await marcher(F, lit, 46); F.a.look(1); F.a.setMood(false); F.a.setState('idle')
     await bailler()
     dodo = performance.now(); reveil = false
     await dormir(async () => {
