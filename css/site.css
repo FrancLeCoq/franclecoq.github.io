@@ -111,7 +111,7 @@ h3{font-size:1.12rem}
 .actus p + p{margin-top:8px}
 .pied-actu{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:6px;font-size:.92rem;font-weight:700}
 .actus .src{padding:8px 0}
-.voir{border:0;border-radius:999px;background:var(--paper-2);padding:8px 16px;min-height:40px;font-weight:800}
+.voir{display:inline-flex;align-items:center;border:0;text-decoration:none;color:var(--ink);border-radius:999px;background:var(--paper-2);padding:8px 16px;min-height:40px;font-weight:800}
 .voir::before{content:"";display:inline-block;border-left:9px solid var(--violet-d);border-block:6px solid transparent;margin-right:9px;vertical-align:-1px}
 .voir:hover{background:#F5D9EF}
 .tg-post{display:block;width:100%;max-width:480px;height:420px;border:0;margin-top:12px;border-radius:12px;color-scheme:light}

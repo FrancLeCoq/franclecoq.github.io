@@ -67,14 +67,18 @@ function ligne(item) {
   }
   if (/^https:\/\/t\.me\//.test(item.lien)) {
     const pied = document.createElement('div'); pied.className = 'pied-actu'
-    if (item.media) {
+    if (item.media === 'protege') {
+      // Photo publiee avec l'anti-copie : Telegram ne la montre que chez lui.
+      const a = document.createElement('a'); a.className = 'voir'; a.href = item.lien; a.target = '_blank'; a.rel = 'noopener'
+      a.textContent = dit('Voir la photo', 'See the photo'); pied.append(a)
+    } else if (item.media) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'voir'
       b.textContent = item.media === 'video' ? dit('Voir la vidéo', 'Watch the video') : dit('Voir la photo', 'See the photo')
       b.addEventListener('click', () => { b.remove(); pied.before(telegram(item.id)) })
       pied.append(b)
     }
     const a = document.createElement('a'); a.className = 'src'; a.href = item.lien; a.target = '_blank'; a.rel = 'noopener'
-    a.textContent = item.rubrique === 'golden' ? dit('Voir dans le groupe privé', 'See in the private group') : item.rubrique === 'hot' ? dit('Voir sur Telegram', 'See on Telegram') : dit('Réagir sur Telegram', 'React on Telegram')
+    a.textContent = item.rubrique === 'golden' ? dit('Voir dans le groupe privé', 'See in the private group') : dit('Réagir sur Telegram', 'React on Telegram')
     pied.append(a); bloc.append(pied)
   }
   li.append(quand, bloc)
@@ -98,14 +102,15 @@ addEventListener('message', (e) => {
 })
 
 /* ---------- Hot Wings : apres confirmation de l'age, les textes et l'entree du groupe prive ---------- */
-const GOLDEN = { fr: 'Golden Rooster 🔞', en: 'Golden Rooster 🔞' }   // le General du groupe prive, jamais dans le menu ni dans le fil general
+const GOLDEN = { fr: 'Coq d’or 🔞', en: 'Golden Rooster 🔞' }   // le General du groupe prive, jamais dans le menu ni dans le fil general
 const hot = { ok: false, items: null }
-async function ouvrirHot() {
-  hot.ok = true; afficher()
+function ouvrirHot() { hot.ok = true; afficher(); chargerHot() }
+async function chargerHot() {
   try {
     const rep = await fetch(CONFIG.api + '/site-feed?hot=1')
-    hot.items = rep.ok ? (await rep.json()).items.filter(recent) : []
-  } catch { hot.items = [] }
+    if (!rep.ok) throw new Error(rep.status)
+    hot.items = (await rep.json()).items.filter(recent)
+  } catch { hot.items ||= [] }
   if (fil.rubrique === 'hot') afficher()
 }
 
@@ -191,7 +196,7 @@ function demarrerActu() {
   $('majeur').addEventListener('click', ouvrirHot)
   lireAdresse()
   charger(false)
-  const relancer = () => { if (!document.hidden && Date.now() - fil.maj > PERIODE - 5000) charger(!fil.panne && fil.items.length > 0) }
+  const relancer = () => { if (!document.hidden && Date.now() - fil.maj > PERIODE - 5000) { charger(!fil.panne && fil.items.length > 0); if (hot.ok) chargerHot() } }
   setInterval(relancer, PERIODE)
   document.addEventListener('visibilitychange', relancer)
 }

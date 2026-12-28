@@ -13,13 +13,13 @@ const ICONES = {
 const NOMS_RESEAUX = { facebook: 'Facebook', x: 'X', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', telegram: 'Telegram' }
 
 const RUBRIQUES = {
-  world: { fr: 'World Roost', en: 'World Roost' },
-  french: { fr: 'French Coop', en: 'French Coop' },
-  f1: { fr: 'F1', en: 'F1' },
+  world: { fr: 'Perchoir du monde', en: 'World Roost' },
+  french: { fr: 'Cocorico France', en: 'French Coop' },
+  f1: { fr: 'Formule 1', en: 'F1' },
   motogp: { fr: 'Moto GP', en: 'MotoGP' },
-  crypto: { fr: 'Crypto Coop', en: 'Crypto Coop' },
-  francis: { fr: 'Posts de Francis', en: 'Posts by Francis' },
-  hot: { fr: 'Hot Wings 🔞', en: 'Hot Wings 🔞' },
+  crypto: { fr: 'Couvée crypto', en: 'Crypto Coop' },
+  francis: { fr: 'Le mot de Francis', en: 'Posts by Francis' },
+  hot: { fr: 'Ailes piquantes 🔞', en: 'Hot Wings 🔞' },
 }
 
 /* ---------- Memoire locale (jamais bloquante : navigation privee, stockage plein...) ---------- */
