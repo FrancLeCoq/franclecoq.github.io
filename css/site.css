@@ -27,6 +27,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* En-tete */
 .top{position:relative;text-align:center;padding:26px 16px 18px}
 .brand{font:400 clamp(2.6rem,1.6rem + 4vw,4.6rem)/1 Bangers,Impact,sans-serif;color:var(--ink);text-decoration:none;letter-spacing:.02em;display:inline-block}
+/* L'heure, a gauche du titre, alignee sur le menu */
+.horloge{position:absolute;top:36px;left:calc(max(0px,50% - 620px) + 36px);display:flex;align-items:baseline;font:400 clamp(2.4rem,4.3vw,3.3rem)/1 Bangers,Impact,sans-serif;color:var(--ink)}
+.horloge span{width:.56em;text-align:center}
+.horloge i{width:.3em;text-align:center;font-style:normal}
 .socials{display:flex;justify-content:center;gap:10px;margin-top:12px}
 .socials a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;transition:transform .15s}
 .socials a:hover{transform:translateY(-2px)}
@@ -96,9 +100,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .side ul{list-style:none;margin:0 0 6px;padding:0 0 0 14px}
 .side ul a{display:flex;gap:9px;text-wrap:balance;padding:6px 10px;font-weight:700;line-height:1.35}
 .side .emo{flex:none;width:1.4em;margin:0;text-align:center}
-.horloge{display:flex;align-items:baseline;padding:0 12px 8px;font:400 3.3rem/1 Bangers,Impact,sans-serif;color:var(--ink)}
-.horloge span{width:.56em;text-align:center}
-.horloge i{width:.3em;text-align:center;font-style:normal}
 .nb{white-space:nowrap}
 .emo{margin-right:.4em;white-space:nowrap}
 .emo svg{display:inline-block;width:1.25em;height:.86em;border-radius:2px;vertical-align:-.04em}
@@ -272,7 +273,7 @@ label{font-weight:800;display:block;margin-bottom:6px}
   .coq.chantal{width:74px;bottom:-18px}
   .coq.poussin{width:35px;bottom:-4px}
   .shell{display:block;padding:0 14px 40px}
-  .side{display:none}
+  .side,.horloge{display:none}
   .top{padding:52px 12px 14px}
   .lang{top:6px;right:8px}
   .panel{padding:20px 18px}

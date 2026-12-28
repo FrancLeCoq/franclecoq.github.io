@@ -152,6 +152,7 @@ function monterPage(page) {
       <button type="button" data-l="fr" aria-label="Français">${DRAPEAUX.fr}</button>
       <button type="button" data-l="en" aria-label="English">${DRAPEAUX.en}</button>
     </div>
+    <div class="horloge" aria-hidden="true"><span></span><span></span><i>:</i><span></span><span></span><i>:</i><span></span><span></span></div>
     <a class="brand" href="index.html" lang="">Le Coq Français</a>
     <div class="socials">${reseaux}</div>
   </header>`
@@ -162,7 +163,6 @@ function monterPage(page) {
   shell.className = 'shell'
   contenu.replaceWith(shell)
   shell.innerHTML = `<nav class="side" data-label-fr="Menu principal" data-label-en="Main menu">
-    <div class="horloge" aria-hidden="true"><span></span><span></span><i>:</i><span></span><span></span><i>:</i><span></span><span></span></div>
     ${lien('index.html#tout', t('Fil d’actu en direct', 'Live news feed'), false, 'lv1 rub-tout')}
     <ul>${Object.entries(RUBRIQUES).map(([id, r]) => `<li>${lien('index.html#' + id, nomRubrique(r), false, 'rub-' + id)}</li>`).join('')}</ul>
     ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux', 'lv1')}
@@ -171,7 +171,7 @@ function monterPage(page) {
     ${lien('nous.html', t('Qui sommes-nous ?', 'About us'), page === 'nous', 'lv1')}
   </nav>`
   shell.append(contenu)
-  battreHeure(shell.querySelectorAll('.horloge span'))
+  battreHeure(document.querySelectorAll('.horloge span'))
 
   const onglet = (id, href, texte, actif) => `<a href="${href}"${actif ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TRAITS[id]}</svg>${texte}</a>`
   const pied = document.createElement('div')
@@ -198,6 +198,6 @@ function monterPage(page) {
   appliquerLangue()
   portefeuille.entretenir()
   // Francis arrive une fois la page prete, pour ne rien ralentir.
-  const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=4').then(() => f('js/coq.js?v=4')).then(() => Coq.demarrer()).catch(() => {}) }
+  const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=5').then(() => f('js/coq.js?v=5')).then(() => Coq.demarrer()).catch(() => {}) }
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (document.readyState === 'complete' ? venir() : addEventListener('load', venir))
 }

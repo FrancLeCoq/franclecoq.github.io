@@ -163,14 +163,17 @@ const Coq = (() => {
   }
   // Francis se rend a cet endroit du bandeau, en entrant d'abord s'il n'est pas la.
   const venir = (part, v) => { if (!F.la) entre(F, -F.l, 1); return marcher(F, () => W * part, v) }
+  // Son coin a lui : juste a droite de l'horloge ; sans horloge (telephone), tout au bord.
+  const coin = () => { const h = document.querySelector('.horloge')?.getBoundingClientRect(); return h?.width ? h.right + F.l * .55 : W > 700 ? W * .12 : F.l * .44 }
   // De quel cote il a le plus de place : c'est de la qu'arrivent les autres.
   const large = () => (F.x < W / 2 ? 1 : -1)
 
   /* --- Les actes --- */
   async function traverser() {
-    await venir(alea(.13, .2), 62); F.a.look(1)
+    if (!F.la) entre(F, -F.l, 1)
+    await marcher(F, () => Math.max(coin(), W * .15), 62); F.a.look(1)
     await cocorico()
-    await marcher(F, () => W * alea(.38, .42), W > 700 ? 250 : 170)
+    const elan = alea(.38, .42); await marcher(F, () => Math.max(W * elan, coin() + F.l), W > 700 ? 250 : 170)
     await voler(1); await geste(F, 'shake', 1.1)
     await partir(F, 1, W > 700 ? 170 : 90)
     await attendre(alea(.8, 1.6))
@@ -204,7 +207,7 @@ const Coq = (() => {
       if (t >= coup) { coup += 3.2; C.a.play('balaie') }
       if (t >= poudre) { poudre += .3; semer(C, 'poussiere', 1, bout) }
       for (const o of auSol()) if (o.part * W < bout + 4) { o.classList.add('balaye'); jeter(o, 700) }
-      if (!dit1 && C.x > C.l * .5) { dit1 = true; bulle(C, 'Oh là là, ces plumes !', 'Oh my, these feathers!', 1.9) }
+      if (!dit1 && C.x > Math.max(C.l * .5, coin() - F.l)) { dit1 = true; bulle(C, 'Oh là là, ces plumes !', 'Oh my, these feathers!', 1.9) }
       if (!saut && bout > F.x - F.l * .7) { saut = true; bulle(C, 'Pardon, Francis !', 'Excuse me, Francis!', 1.6); bondir(F).then(() => bondir(F)).then(() => bondir(F)).then(() => F.a.look(1)) }
       if (!dit2 && C.x > W * .8) { dit2 = true; bulle(C, 'Et voilà !', 'There we go!', 1.5) }
       return !C.la
@@ -298,7 +301,7 @@ const Coq = (() => {
 
   // Tout est joue : il regagne son coin et dort, jusqu'a ce que le visiteur reprenne sa navigation.
   async function finir() {
-    await marcher(F, () => (W > 700 ? W * .12 : F.l * .44), 46); F.a.look(1); F.a.setMood(false); F.a.setState('idle')
+    await marcher(F, coin, 46); F.a.look(1); F.a.setMood(false); F.a.setState('idle')
     await bailler()
     dodo = performance.now(); reveil = false
     await dormir(async () => {
