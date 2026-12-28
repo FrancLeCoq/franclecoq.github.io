@@ -2,7 +2,7 @@
 // PUPPET — Copie du moteur du Tamagotchi (tamagotchi/js/puppet.js) pour le coq de l'en-tête.
 // Seules différences : les chemins d'images, plus de place au-dessus de sa tête, les ailes
 // déployées (pose wo, wa, wb, wl ; dessinées par a.deco, voir coq.js), le bec qui s'ouvre (pose bo) et les
-// gestes « vol », « baille », « pousse », « balaie », « ramasse ».
+// gestes « vol », « baille », « pousse », « balaie », « ramasse », « bond ».
 //
 // Anime les personnages à partir de leur image unique.
 //
@@ -312,6 +312,12 @@ var Puppet=(function(){
         pousse:{d:2.6,f:function(p,u,s){
             var e=hold(u,.2,.64),o=Math.sin(s*TAU*11)*ss(.22,.42,u)*(1-ss(.56,.62,u)),h=Math.sin(clamp((u-.62)/.17,0,1)*Math.PI);
             p.by+=40*e;p.bsy-=.03*e;p.bsx+=.05*e;p.br+=.1*e+.01*o;p.tr+=.34*e+.05*o;p.hr+=.04*e;p.hy+=9*e;p.bx+=2.6*o;p.wr+=.13*e+.03*o;p.jump+=18*h;lidTo(p,.74,e);
+        }},
+        // Un bond : il se tasse, saute les ailes ouvertes (en l'air de .1 à .42 s), amortit
+        bond:{d:.5,f:function(p,u,s){
+            var j=Math.sin(clamp((s-.1)/.32,0,1)*Math.PI),c=ss(0,.07,s)*(1-ss(.09,.14,s))+ss(.4,.44,s)*(1-ss(.45,.5,s));
+            p.jump+=175*j;p.by+=22*c;p.bsy-=.07*c-.04*j;p.bsx+=.055*c-.02*j;p.wr+=(.45+.4*Math.sin(s*TAU*9))*j;p.hr-=.08*j;p.tr+=.2*j-.08*c;
+            for(var i=0;i<4;i++){p.feet[i].r+=.5*j;p.feet[i].y-=12*j;}
         }},
         // Chantal : le va-et-vient du balai, et se pencher pour prendre l'œuf
         balaie:{d:3.4,f:function(p,u,s){var e=hold(u,.1,.9),o=Math.sin(s*TAU*1.8);p.br+=(.08+.06*o)*e;p.bx+=7*o*e;p.hr+=(.06-.04*o)*e;p.by+=6*e;p.cr+=.12*o*e;}},

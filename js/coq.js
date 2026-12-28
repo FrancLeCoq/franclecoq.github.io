@@ -1,13 +1,14 @@
 // ================================================================
 //  La petite vie de Francis, en haut de chaque page : il se promene, il
-//  tente de voler, il dort, Chantal nettoie derriere lui, son amoureuse
-//  lui brise le coeur... puis il s'endort jusqu'au prochain mouvement.
+//  tente de voler, il dort, un poussin le reveille, Chantal nettoie derriere
+//  lui, son amoureuse lui brise le coeur... puis il s'endort jusqu'au prochain mouvement.
 //  Le dessin est anime par puppet.js ; ici, seulement le scenario.
 //  Rien ne bouge si le visiteur a demande moins d'animations.
 // ================================================================
 // Articulations du dessin, reprises de tamagotchi/js/puppet_rigs.js.
 var PUPPET_RIGS = { coq_adulte:{src:'img/coq/coq_adulte.png',w:427,h:640,kind:'bird',box:[13,20,376,554],hem:[[0,277],[11,277],[16,343],[24,358],[30,357],[32,350],[35,376],[41,389],[48,396],[55,395],[56,388],[64,396],[72,393],[76,406],[81,406],[92,417],[97,416],[103,423],[111,424],[120,433],[135,463],[150,475],[151,471],[178,471],[179,477],[198,470],[209,456],[216,455],[237,481],[238,471],[267,471],[268,475],[298,455],[307,435],[320,422],[333,416],[336,407],[345,406],[350,398],[358,395],[361,384],[368,378],[372,147],[377,136],[426,136]],legs:[{h:471,a:[163,505],r:[[445,151,178],[459,151,178],[471,151,178],[482,147,181],[492,145,181],[503,144,182],[514,111,210],[524,111,216],[535,111,222],[545,143,222],[556,151,218]]},{h:471,a:[258,500],r:[[445,238,267],[459,238,267],[471,238,267],[481,235,271],[490,237,273],[500,233,285],[510,217,329],[520,216,336],[530,218,336],[539,252,336],[549,290,303]]}],bare:[['img/coq/sans_aile.webp',66,276,156,150],['img/coq/sans_aile_relief.webp',66,276,156,150]],shoulder:[[186,318],[338,312]],neck:[255,310,355,200],split:[145,180,180],tail:[160,310,-0.93,-0.36,120],wing:[140,350,70,70,185,310],beak:[310,205],jaw:[241,304,[186.5,182,180,188],[187.5,193.5,193.5,199],[188.5,196,206.5,200],[191,207,215,203],[200,191,188,197],[205,204,203,201]],brow:[[245,117,30,13]],face:[290,165,90],eyes:[[246,157,20,18],[325,156,15,17]],lid:[163,62,5]},
   poule_adulte:{src:'img/coq/poule_adulte.webp',w:427,h:640,kind:'bird',box:[14,58,391,574],hem:[[0,287],[12,287],[15,301],[21,300],[23,356],[33,359],[38,346],[44,378],[52,393],[62,392],[63,376],[64,445],[80,445],[81,450],[89,454],[120,454],[134,485],[153,500],[154,496],[180,496],[181,500],[198,495],[205,483],[227,483],[247,502],[248,491],[274,491],[275,495],[291,484],[310,458],[334,437],[362,421],[370,409],[375,383],[378,224],[392,187],[426,187]],legs:[{h:496,a:[168,525],r:[[470,154,180],[484,154,180],[496,154,180],[506,152,183],[516,151,187],[526,143,195],[536,125,225],[546,125,228],[556,125,232],[566,141,207],[576,146,204]]},{h:491,a:[266,520],r:[[465,248,274],[479,248,274],[491,248,274],[500,245,278],[508,247,285],[517,243,329],[526,225,343],[534,225,347],[543,228,347],[551,270,345],[560,306,320]]}],neck:[265,330,370,240],split:[146,200,175],tail:[150,320,-0.9,-0.43,120],wing:[130,385,72,75,185,330],beak:[330,245],jaw:[252,329,[236,233,232,238],[238.5,247,248,249.5],[240,248.5,249.5,251],[243,258.5,262,253],[253,244,241,248],[259,259,258,252]],brow:[[256,160,30,14],[336,161,19,13]],face:[300,210,90],eyes:[[258,200,21,20],[335,200,13,19]],lid:[132,65,31]},
+  poussin:{src:'img/coq/poussin.webp',w:427,h:640,kind:'bird',box:[14,22,416,590],hem:[[0,328],[13,328],[17,357],[32,383],[42,438],[49,444],[52,457],[64,466],[66,474],[82,490],[119,515],[133,520],[134,514],[166,514],[167,521],[188,513],[208,518],[245,518],[246,511],[277,511],[278,514],[301,505],[342,476],[347,476],[387,422],[398,384],[399,282],[411,256],[412,185],[417,179],[426,179]],legs:[{h:514,a:[150,548],r:[[488,134,166],[502,134,166],[514,134,166],[524,131,169],[534,134,172],[543,131,179],[553,114,216],[563,113,222],[572,114,224],[582,130,223],[592,135,199]]},{h:511,a:[262,540],r:[[485,246,277],[499,246,277],[511,246,277],[519,243,281],[528,246,288],[536,227,333],[544,222,341],[552,222,343],[560,222,343],[569,256,338],[577,275,303]]}],neck:[255,310,345,255],split:[108,235,138],tail:[120,330,-0.85,-0.5,90],wing:[140,375,80,70,185,325],beak:[335,250],jaw:[264,336,[250,235,235,245],[254,252.5,255,259],[255,254,257,260],[258,265,272,260],[262,253,250,258],[267,267,268,260]],face:[300,215,110],eyes:[[240,213,28,24],[355,201,20,23]],lid:[208,143,32],stride:72},
   chantal:{left:1,src:'img/coq/chantal.webp',w:467,h:700,kind:'biped',box:[37,60,397,585],hem:[[0,441],[35,441],[46,488],[57,501],[76,509],[97,510],[121,509],[137,504],[142,512],[164,523],[165,530],[219,530],[220,534],[245,534],[246,530],[290,530],[291,534],[294,528],[334,515],[348,502],[352,281],[357,270],[358,250],[385,240],[395,229],[398,217],[466,217]],legs:[{h:530,a:[268,552],r:[[504,246,290],[518,246,290],[530,246,290],[537,243,293],[544,237,295],[551,228,296],[558,224,296],[566,222,296],[573,222,294],[580,222,283],[587,229,270]]},{h:530,a:[195,540],r:[[504,165,219],[518,165,219],[530,165,219],[535,155,223],[541,146,225],[546,143,225],[552,142,225],[557,142,224],[562,142,223],[568,144,216],[573,149,192]]}],neck:[235,285,305,262],tail:[300,390,1,0,45],face:[220,215,90],eyes:[[182,200,17,21],[254,201,19,22]],lid:[236,186,147],basket:[112,365],tailY:[352,432]} }
 
 /* ---------- Ailes déployées : des plumes peintes une fois, puis articulées à chaque image ---------- */
@@ -56,7 +57,7 @@ const Ailes = (() => {
   return { dessiner }
 })()
 
-/* ---------- La petite vie de Francis : quatre actes a la suite, puis il s'endort ---------- */
+/* ---------- La petite vie de Francis : six actes a la suite, puis il s'endort ---------- */
 const Coq = (() => {
   const alea = (a, b) => a + Math.random() * (b - a), auHasard = (l) => l[Math.floor(Math.random() * l.length)]
   const COEUR = 'M16 29C4 20 1 14 1 9a8 8 0 0 1 15-3.4A8 8 0 0 1 31 9c0 5-3 11-15 20Z'
@@ -66,7 +67,7 @@ const Coq = (() => {
     oeuf: '<svg viewBox="0 0 24 30"><path d="M12 1.5c5 0 9.5 8.5 9.5 15.5S17 28.5 12 28.5 2.5 24 2.5 17 7 1.5 12 1.5Z" fill="#FFF3DF" stroke="#8A6236" stroke-width="1.5"/><path d="M7 15c.3-3.5 1.6-6 3.2-7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>',
     balai: '<svg viewBox="0 0 30 84"><path d="M15 2v54" stroke="#8A5A2B" stroke-width="4" stroke-linecap="round"/><path d="M10 54h10l6 26c-7 3-15 3-22 0Z" fill="#E9B44C" stroke="#8A5A16" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 62 9 80M15 60v21M19 62l2 18" stroke="#A8731F" stroke-width="1.4"/><path d="M9.5 58h11" stroke="#C8102E" stroke-width="3"/></svg>',
   }
-  let lane, W = 0, F, P, C, amis, arret = false, visible = true, avant = 0, dodo = 0, reveil = false
+  let lane, W = 0, F, P, C, Q, amis, petit, arret = false, visible = true, avant = 0, dodo = 0, reveil = false
   const troupe = [], taches = new Set()
 
   // Une tache avance a chaque image, et s'arrete avec la page. dt en secondes, t = temps passe dedans.
@@ -93,14 +94,18 @@ const Coq = (() => {
     return false
   }) }
   const partir = (p, sens, v) => marcher(p, () => (sens > 0 ? W + p.l * .8 : -p.l * .8), v).then(() => sort(p))
+  // Un bond : il se tasse, saute, retombe. d = pixels parcourus en l'air.
+  const bondir = (p, d = 0) => { let fait = 0; p.a.play('bond'); return faire((dt, t) => { const x = d * Math.min(1, Math.max(0, (t - .1) / .32)); p.x += x - fait; fait = x; return t >= .5 }) }
   const geste = (p, nom, s) => { p.a.play(nom); return attendre(s) }
 
   /* --- Les accessoires --- */
   const jeter = (e, ms) => { if (ms) setTimeout(() => e.remove(), ms); return e }
-  function bulle(p, fr, en, s = 1.7) {
+  function bulle(p, fr, en, s = 1.7, cote = 0) {
     lane.querySelectorAll('.bulle').forEach((e) => e.remove())
     for (const q of troupe) q.el.style.zIndex = q === p ? 1 : 0   // celui qui parle passe devant
-    const b = document.createElement('span'); b.className = 'bulle' + (p.x > W * .55 ? ' g' : ''); b.textContent = dit(fr, en)
+    // cote : le cote voulu ; s'il n'y a pas la place, elle passe de l'autre, au-dessus des tetes
+    const serre = cote && (cote > 0 ? W - p.x : p.x) < 120, gauche = cote ? (cote < 0) !== serre : p.x > W * (W > 700 ? .55 : .44)
+    const b = document.createElement('span'); b.className = 'bulle' + (gauche ? ' g' : '') + (serre ? ' haut' : ''); b.textContent = dit(fr, en)
     p.el.append(b); jeter(b, s * 1000)
   }
   const placer = (o, x, bas) => { o.style.left = x / W * 100 + '%'; o.style.bottom = bas + 'px' }   // en %, pour suivre le bandeau
@@ -116,6 +121,15 @@ const Coq = (() => {
     }
   }
 
+  // Des plumes restent par terre apres ses chutes, jusqu'au grand menage de Chantal.
+  const auSol = () => [...lane.querySelectorAll('.duvet:not(.balaye)')]
+  function joncher(n, x, large) {
+    for (let i = auSol().length; i < 16 && n--; i++) {
+      const ou = Math.min(W - 10, Math.max(10, x + alea(-1, 1) * large)), o = poser('', 'duvet', ou, alea(-1, 6))
+      o.part = ou / W; o.style.rotate = alea(-50, 50) + 'deg'; o.style.animationDelay = alea(0, .5) + 's'
+    }
+  }
+
   /* --- Ses grands moments --- */
   const cocorico = () => { bulle(F, 'Cocorico !', 'Cock-a-doodle-doo!', 2); return geste(F, 'crow', 2.7) }
   function voler(sens) {
@@ -127,17 +141,25 @@ const Coq = (() => {
       if (t < .95) return false   // il ouvre ses ailes et prend son élan
       // Il avance sur sa lancee, s'arrete en l'air, puis tombe tout droit.
       if (t < 2.94) F.x += sens * (t < 2 ? vite : vite * Math.max(.15, 1 - (t - 2) * 2)) * dt
-      else if (!chute) { chute = true; F.a.poke(); semer(F, 'plume', 6); semer(F, 'poussiere', 7); bulle(F, 'Aïe !', 'Ouch!', 1.1) }
+      else if (!chute) { chute = true; F.a.poke(); semer(F, 'plume', 6); semer(F, 'poussiere', 7); joncher(4, F.x, F.l * 1.3); bulle(F, 'Aïe !', 'Ouch!', 1.1) }
       return t >= 5
     })
   }
   const bailler = () => { bulle(F, 'Aaaaah…', 'Yaaawn…', 2.3); return geste(F, 'baille', 3.2) }
-  async function dormir(fin) {
+  // Il dort le temps de ce qui se passe « pendant », puis se reveille en sursaut.
+  async function dormir(pendant) {
     F.a.setState('sleeping')
     const z = document.createElement('span'); z.className = 'zzz'; z.innerHTML = '<i>z</i><i>z</i><i>z</i>'; F.el.append(z)
-    await faire(fin)
+    await pendant()
     z.remove(); F.a.setState('idle'); bulle(F, 'Hein ?!', 'Huh?!', 1.1)
+    if (Q.la) partir(Q, Q.a.facing, Math.max(170, W / 6))   // le poussin file, tout content de lui
     await geste(F, 'startle', .6); await geste(F, 'shake', 1.1)
+  }
+  // Le poussin vient de ce cote et piaille a l'oreille de Francis.
+  async function reveiller(cote) {
+    entre(Q, cote > 0 ? W + Q.l : -Q.l, -cote)
+    await marcher(Q, () => F.x + cote * F.l * .72, Math.max(110, W / 8))
+    await attendre(.35); bulle(Q, 'PIOU !!!', 'CHEEP!!!', 1.3, cote); await bondir(Q); await bondir(Q)
   }
   // Francis se rend a cet endroit du bandeau, en entrant d'abord s'il n'est pas la.
   const venir = (part, v) => { if (!F.la) entre(F, -F.l, 1); return marcher(F, () => W * part, v) }
@@ -158,10 +180,37 @@ const Coq = (() => {
     if (!F.la) entre(F, W + F.l, -1)
     await marcher(F, () => W * .76, 55)
     await bailler(); await geste(F, 'stretch', 1.6)
-    await dormir((dt, t) => t >= 6)
+    await dormir(async () => {
+      await attendre(1.4)
+      if (!await petit) return attendre(4)
+      // Le poussin traverse sans bruit, revient... et ne resiste pas.
+      entre(Q, -Q.l, 1); await partir(Q, 1, Math.max(80, W / 9)); await attendre(.6)
+      await reveiller(1)
+    })
     F.a.look(-1); bulle(F, 'Cette fois, je vole !', 'This time, I’ll fly!', 1.6); await geste(F, 'flap', 1.2)
     await marcher(F, () => W * .6, W > 700 ? 230 : 120)
     await voler(-1); await geste(F, 'shake', 1.1)
+  }
+
+  // Chantal balaie tout le bandeau, de gauche a droite ; Francis saute par-dessus le balai.
+  async function menage() {
+    await venir(alea(.46, .58), 60); F.a.look(-1)
+    if (auSol().length < 9) joncher(9, W / 2, W * .42)
+    entre(C, -C.l, 1)
+    const balai = poser('balai', 'balai tenu', 0); balai.removeAttribute('style'); C.el.append(balai)
+    let coup = 0, poudre = 0, saut = false, dit1 = false, dit2 = false
+    const veille = faire((dt, t) => {
+      const bout = C.x + C.l * .42
+      if (t >= coup) { coup += 3.2; C.a.play('balaie') }
+      if (t >= poudre) { poudre += .3; semer(C, 'poussiere', 1, bout) }
+      for (const o of auSol()) if (o.part * W < bout + 4) { o.classList.add('balaye'); jeter(o, 700) }
+      if (!dit1 && C.x > C.l * .5) { dit1 = true; bulle(C, 'Oh là là, ces plumes !', 'Oh my, these feathers!', 1.9) }
+      if (!saut && bout > F.x - F.l * .7) { saut = true; bulle(C, 'Pardon, Francis !', 'Excuse me, Francis!', 1.6); bondir(F).then(() => bondir(F)).then(() => bondir(F)).then(() => F.a.look(1)) }
+      if (!dit2 && C.x > W * .8) { dit2 = true; bulle(C, 'Et voilà !', 'There we go!', 1.5) }
+      return !C.la
+    })
+    await partir(C, 1, Math.max(64, W / 13)); await veille; balai.remove()
+    await attendre(.6)
   }
 
   async function petitCoin() {
@@ -185,6 +234,23 @@ const Coq = (() => {
     caca.remove(); balai.remove()
     bulle(C, 'Tout propre !', 'All clean!', 1.6); F.a.play('joy'); await attendre(1.6)
     await Promise.all([partir(C, -s, 100), attendre(1).then(() => geste(F, 'tilt', 1.7))])
+  }
+
+  // Un poussin traverse en sautillant ; Francis le suit des yeux, puis veut faire pareil.
+  async function sautiller() {
+    if (!F.la) await venir(alea(.42, .58), 60)
+    const s = Math.random() < .5 ? 1 : -1, pas = Math.max(32, W / 24)
+    entre(Q, s > 0 ? -Q.l * .6 : W + Q.l * .6, s)
+    for (let n = 1; s > 0 ? Q.x < W + Q.l * .6 : Q.x > -Q.l * .6; n++) {
+      if (Math.abs(Q.x - F.x) > F.l * .3) F.a.look(Q.x - F.x)
+      F.a.lookAt(Math.sign(Q.x - F.x) * .7, .6, .8)
+      if (n % 5 === 2) bulle(Q, 'Piou !', 'Cheep!', .9)
+      await bondir(Q, s * pas)
+    }
+    sort(Q)
+    const v = large(); F.a.look(v); bulle(F, 'Moi aussi !', 'Me too!', 1.4); await attendre(.5)
+    for (let i = 0; i < 4; i++) await bondir(F, v * F.l * .42)
+    await geste(F, 'flap', 1.2)
   }
 
   async function amour() {
@@ -235,17 +301,20 @@ const Coq = (() => {
     await marcher(F, () => (W > 700 ? W * .12 : F.l * .44), 46); F.a.look(1); F.a.setMood(false); F.a.setState('idle')
     await bailler()
     dodo = performance.now(); reveil = false
-    await dormir(() => reveil)
+    await dormir(async () => {
+      await faire(() => reveil)
+      if (await petit) await reveiller(F.x > F.l * 1.3 ? -1 : 1)   // le visiteur est la : le poussin court le prevenir
+    })
     dodo = 0
   }
 
   const noter = (n) => { try { sessionStorage.acte = n } catch {} }
   async function vivre() {
     let n = 0; try { n = +sessionStorage.acte || 0 } catch {}
-    const actes = [traverser, revenir, petitCoin, amour]
+    const actes = [traverser, revenir, menage, petitCoin, sautiller, amour], besoin = [1, 1, amis, amis, petit, amis]
     for (; ; n = 0) {
       // En changeant de page, le visiteur retrouve la suite de l'histoire.
-      for (; n < actes.length; n++) { noter((n + 1) % actes.length); if (n < 2 || await amis) await actes[n](); await attendre(alea(.4, 1)) }
+      for (; n < actes.length; n++) { noter((n + 1) % actes.length); if (await besoin[n]) await actes[n](); await attendre(alea(.4, 1)) }
       await finir()
     }
   }
@@ -254,7 +323,7 @@ const Coq = (() => {
     requestAnimationFrame(image)
     const dt = Math.min(.05, (now - avant) / 1000), repos = arret || !visible; avant = now
     // Endormi depuis longtemps devant un visiteur absent : on epargne sa batterie.
-    for (const p of troupe) if (p.a) p.a.hidden = repos || !p.la || (dodo && now - dodo > 90000)
+    for (const p of troupe) if (p.a) p.a.hidden = repos || !p.la || (dodo && !reveil && now - dodo > 90000)
     if (repos) return
     for (const k of [...taches]) { k.t += dt; if (k.f(dt, k.t)) { taches.delete(k); k.ok() } }
     for (const p of troupe) if (p.la) p.el.style.transform = `translateX(${(p.x - p.l / 2).toFixed(1)}px)`
@@ -265,8 +334,9 @@ const Coq = (() => {
       if (lane || matchMedia('(prefers-reduced-motion:reduce)').matches) return
       lane = document.createElement('div'); lane.className = 'piste'; lane.setAttribute('aria-hidden', 'true')
       document.querySelector('.top').append(lane)
-      P = creer('poule_adulte.webp', 'poule', 427, 640); F = creer('coq_adulte.png', 'francis', 427, 640); C = creer('chantal.webp', 'chantal', 467, 700)
+      P = creer('poule_adulte.webp', 'poule', 427, 640); F = creer('coq_adulte.png', 'francis', 427, 640); C = creer('chantal.webp', 'chantal', 467, 700); Q = creer('poussin.webp', 'poussin', 427, 640)
       amis = Promise.all([P.pret, C.pret]).then(() => true, () => false)
+      petit = Q.pret.then(() => true, () => false)
       const mesurer = () => { const avantW = W; W = lane.offsetWidth; for (const p of troupe) { p.l = p.el.offsetWidth; if (avantW && p.la && p.x > 0 && p.x < avantW) p.x *= W / avantW } }
       new ResizeObserver(mesurer).observe(lane); mesurer()
       new IntersectionObserver((e) => { visible = e[0].isIntersecting }).observe(lane)

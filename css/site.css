@@ -43,11 +43,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .coq{position:absolute;left:0;bottom:-15px;width:76px;will-change:transform}
 .coq.poule{width:72px;bottom:-11px}
 .coq.chantal{width:94px;bottom:-23px}
+.coq.poussin{width:43px;bottom:-5px}
 .coq img{width:100%}
 .absent{visibility:hidden}
 .puppet-canvas{position:absolute;max-width:none}
 .bulle{position:absolute;left:74%;top:-20px;background:#fff;color:var(--ink);font:600 .88rem/1 Fredoka,system-ui,sans-serif;padding:7px 11px;border-radius:12px 12px 12px 2px;white-space:nowrap;animation:pop .18s ease-out}
 .bulle.g{left:auto;right:74%;border-radius:12px 12px 2px 12px}
+.bulle.haut{top:-58px}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .plume,.poussiere{position:absolute;bottom:26px;animation:envole 1.7s ease-out both}
 .plume{width:13px;height:5px;border-radius:80% 10%;background:#C9601B}
@@ -59,6 +61,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .oeuf{width:17px;animation:pose .3s ease-out}
 @keyframes pose{from{translate:0 -14px;scale:.5}70%{translate:none;scale:1.1 .88}}
 .balai{width:26px;transform-origin:50% 0;animation:balaie .55s ease-in-out infinite alternate}
+.tenu{left:92%;bottom:15%}
+.duvet{width:13px;height:5px;border-radius:80% 10%;background:#C9601B;animation:tombe 1s ease-in both}
+.duvet:nth-of-type(3n){background:#1F6B62}
+.balaye{transition:translate .6s ease-out,opacity .6s ease-in;translate:46px -24px;opacity:0}
+@keyframes tombe{from{translate:-14px -90px;opacity:0}40%{opacity:1}70%{translate:9px -26px}}
 @keyframes balaie{from{transform:translateX(-50%) rotate(-17deg)}to{transform:translateX(-50%) rotate(17deg)}}
 .coeur{width:38px;animation:pop .3s ease-out,palpite .75s .3s ease-in-out infinite}
 @keyframes palpite{0%,60%,100%{scale:1}20%{scale:1.2}40%{scale:1.05}}
@@ -263,6 +270,7 @@ label{font-weight:800;display:block;margin-bottom:6px}
   .coq{width:60px;bottom:-12px}
   .coq.poule{width:57px;bottom:-9px}
   .coq.chantal{width:74px;bottom:-18px}
+  .coq.poussin{width:35px;bottom:-4px}
   .shell{display:block;padding:0 14px 40px}
   .side{display:none}
   .top{padding:52px 12px 14px}
