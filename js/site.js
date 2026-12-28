@@ -117,8 +117,18 @@ const portefeuille = {
     document.dispatchEvent(new Event('portefeuille'))
   },
   deconnecter() { memoire.oublier('site_wallet'); this.appliquer(null) },
-  // Un solde change : on reverifie une fois par jour, sans bloquer la page.
-  entretenir() { const e = this.etat(); if (e && Date.now() - e.le > 86400000) this.verifier(e.adresse) },
+  // Le solde est affiche sur chaque page : on le reverifie au plus une fois par heure, sans bloquer la page.
+  entretenir() { const e = this.etat(); if (e && Date.now() - e.le > 3600000) this.verifier(e.adresse) },
+}
+
+/* ---------- Cours du $FRANC : prix d'un jeton en dollars, releve chaque heure par Supabase ---------- */
+// { solana: { price, at, live, points: [[secondes, prix], ...] }, ton: ... }, ou null si le service ne repond pas.
+let coursDemande
+const lireCours = () => coursDemande ||= fetch(CONFIG.api + '/franc-cours').then((r) => r.ok ? r.json() : null).then((d) => d?.ok ? d.chains : null).catch(() => null).then((c) => { if (!c) coursDemande = null; return c })
+const nombre = (n, options) => n.toLocaleString(dit('fr-FR', 'en-GB'), options)
+const dollars = (n) => {
+  const petit = n > 0 && n < .01, v = nombre(petit ? .01 : n, n >= 100 || n === 0 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return (petit ? '< ' : '') + dit(v + '\u00a0$', '$' + v)
 }
 
 /* ---------- En-tete, menu, pied ---------- */
@@ -154,6 +164,7 @@ function monterPage(page) {
     </div>
     <div class="horloge" aria-hidden="true"><span></span><span></span><i>:</i><span></span><span></span><i>:</i><span></span><span></span></div>
     <a class="brand" href="index.html" lang="">Le Coq Français</a>
+    <a class="bourse" href="wallet.html"></a>
     <div class="socials">${reseaux}</div>
   </header>`
   document.body.prepend(...tete.childNodes)
@@ -193,11 +204,24 @@ function monterPage(page) {
     const e = portefeuille.etat()
     document.querySelectorAll('.etat-wallet').forEach((s) => { s.innerHTML = e ? t('Wallet connecté', 'Wallet connected') : t('Connecter mon wallet', 'Connect wallet') })
   }
+  // En haut a droite : connecte ou non, montant en $FRANC, puis sa valeur theorique au dernier cours connu.
+  const direBourse = async () => {
+    const b = document.querySelector('.bourse'), e = portefeuille.etat()
+    b.classList.toggle('on', !!e)
+    if (!e) { b.innerHTML = `<b>${t('Wallet non connecté', 'Wallet not connected')}</b><i>${t('Le connecter', 'Connect it')}</i>`; return }
+    const solde = Number(e.solde) || 0, entier = nombre(solde, { maximumFractionDigits: solde < 100 ? 2 : 0 }).replace(/\u202f/g, '\u00a0')
+    const ecrire = (valeur) => { b.innerHTML = `<span class="lu">${t('Wallet connecté', 'Wallet connected')}</span><b><span class="long">${entier}</span><span class="court">${solde < 1e5 ? entier : nombre(solde, { notation: 'compact', maximumFractionDigits: 1 })}</span> $FRANC</b><i>${valeur}</i>` }
+    if (!coursDemande) ecrire('&nbsp;')
+    const prix = (await lireCours())?.[e.chaine]?.price
+    if (portefeuille.etat()?.adresse === e.adresse) ecrire(prix || !solde ? '~' + echapper(dollars(solde * (prix || 0))) : '&nbsp;')
+  }
+  for (const quand of ['portefeuille', 'langue']) document.addEventListener(quand, direBourse)
   document.addEventListener('portefeuille', direWallet)
   direWallet()
+  direBourse()
   appliquerLangue()
   portefeuille.entretenir()
   // Francis arrive une fois la page prete, pour ne rien ralentir.
-  const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=5').then(() => f('js/coq.js?v=5')).then(() => Coq.demarrer()).catch(() => {}) }
+  const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=6').then(() => f('js/coq.js?v=6')).then(() => Coq.demarrer()).catch(() => {}) }
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (document.readyState === 'complete' ? venir() : addEventListener('load', venir))
 }

@@ -82,7 +82,86 @@ function demarrerFranc() {
       setTimeout(() => { b.innerHTML = t('Copier', 'Copy') }, 2000)
     })
   })
+  montrerCours()
   document.getElementById('compare').innerHTML = JEUX.map((j) => `<tr><th scope="row"><a href="jeu.html?j=${j.slug}">${nomJeu(j)}</a></th><td>${t(echapper(j.fr.gratuit), echapper(j.en.gratuit))}</td><td>${t(echapper(j.fr.holder), echapper(j.en.holder))}</td></tr>`).join('')
+}
+
+/* ---------- Graphiques du cours : un par blockchain, meme periode, une seule courbe chacun ---------- */
+const MILLION = 1e6   // un $FRANC vaut des millionniemes de dollar : on affiche le prix d'un million
+async function montrerCours() {
+  const zone = document.getElementById('cours'), cours = await lireCours()
+  const chaines = [['solana', 'Solana'], ['ton', 'TON']].filter(([c]) => cours?.[c]?.price)
+  if (!chaines.length) return
+  const PERIODES = [[7, '7 jours', '7 days'], [30, '30 jours', '30 days'], [0, 'Tout', 'All']]
+  let jours = 30
+  zone.hidden = false
+  zone.innerHTML = `<div class="cours-tete"><h3>${t('Le cours du $FRANC', '$FRANC price')}</h3>
+    <div class="choix" role="group" data-label-fr="Période" data-label-en="Period">${PERIODES.map(([n, fr, en]) => `<button type="button" class="puce" data-n="${n}">${t(fr, en)}</button>`).join('')}</div></div>
+    <div class="duo">${chaines.map(([c, nom]) => `<figure class="graphe" data-c="${c}"><figcaption><b>${nom}</b><span><span class="prix"></span> ${t('le million', 'per million')}</span><span class="ecart muted"></span></figcaption><div class="trace" tabindex="0" role="img"></div><details><summary>${t('Voir les chiffres', 'Show the figures')}</summary><div class="liste"></div></details></figure>`).join('')}</div>
+    <p class="small muted">${t('Prix d’un million de $FRANC, en dollars, relevé chaque heure. Un cours passé ne dit rien du cours à venir.', 'Price of one million $FRANC, in US dollars, updated every hour. Past prices say nothing about future prices.')}</p>`
+  const tracer = () => {
+    zone.querySelectorAll('.choix button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.n === jours)))
+    zone.querySelectorAll('.graphe').forEach((f) => dessinerCours(f, cours[f.dataset.c], jours))
+  }
+  zone.querySelectorAll('.choix button').forEach((b) => b.addEventListener('click', () => { jours = +b.dataset.n; tracer() }))
+  document.addEventListener('langue', tracer)
+  let large = 0
+  new ResizeObserver(() => { if (zone.offsetWidth !== large) { large = zone.offsetWidth; tracer() } }).observe(zone)
+  appliquerLangue()
+}
+function dessinerCours(fig, { price, at, live, points }, jours) {
+  const quand = (s, o) => new Date(s * 1000).toLocaleString(dit('fr-FR', 'en-GB'), o), JOUR = { day: 'numeric', month: 'short' }
+  const depuis = jours ? Date.now() / 1000 - jours * 86400 : 0
+  const pts = points.filter((p) => p[0] >= depuis).map(([s, p]) => [s, p * MILLION]), dernier = pts[pts.length - 1]
+  const ecart = fig.querySelector('.ecart'), trace = fig.querySelector('.trace'), nom = fig.querySelector('b').textContent
+  fig.querySelector('.prix').textContent = dollars(price * MILLION)
+  const pct = pts.length > 1 ? (dernier[1] / pts[0][1] - 1) * 100 : null
+  ecart.textContent = !live ? dit('dernier cours connu, le ', 'last known price, ') + quand(at, { day: 'numeric', month: 'long' })
+    : pct === null ? '' : `${pct > .05 ? '▲ +' : pct < -.05 ? '▼ ' : ''}${nombre(pct, { maximumFractionDigits: 1 })} % ${dit('depuis le ', 'since ')}${quand(pts[0][0], JOUR)}`
+  fig.querySelector('details').hidden = pts.length < 2
+  trace.tabIndex = pts.length < 2 ? -1 : 0
+  if (pts.length < 2) {
+    trace.removeAttribute('role'); trace.onpointermove = trace.onkeydown = null
+    trace.innerHTML = `<p class="muted">${points.length > pts.length ? t('Pas assez de relevés sur cette période.', 'Not enough readings over this period.') : t('La courbe se dessine au fil des relevés, un par heure.', 'The curve builds up with each hourly reading.')}</p>`
+    return
+  }
+  trace.setAttribute('role', 'img')
+  trace.setAttribute('aria-label', dit(`Cours du $FRANC sur ${nom}, du ${quand(pts[0][0], JOUR)} au ${quand(dernier[0], JOUR)} : de ${dollars(pts[0][1])} à ${dollars(dernier[1])} le million.`, `$FRANC price on ${nom}, ${quand(pts[0][0], JOUR)} to ${quand(dernier[0], JOUR)}: from ${dollars(pts[0][1])} to ${dollars(dernier[1])} per million.`))
+
+  // Echelle verticale : trois ou quatre graduations rondes qui encadrent la courbe.
+  const valeurs = pts.map((p) => p[1]), min = Math.min(...valeurs), max = Math.max(...valeurs), ampleur = max - min || max * .2
+  const brut = ampleur / 3, dix = 10 ** Math.floor(Math.log10(brut)), pas = dix * [1, 2, 2.5, 5, 10].find((k) => k * dix >= brut * .999)
+  const bas = Math.max(0, Math.floor((max === min ? min - ampleur / 2 : min) / pas) * pas), haut = Math.max(bas + pas, Math.ceil(max / pas - 1e-9) * pas), dec = Math.max(0, Math.min(6, -Math.floor(Math.log10(pas)) + (/^2\.?5/.test(String(pas / dix)) ? 1 : 0)))
+  const marques = []; for (let v = bas; v <= haut + pas / 2; v += pas) marques.push(v)
+  const ecrire = (v) => { const n = nombre(v, { minimumFractionDigits: dec, maximumFractionDigits: dec }); return dit(n + ' $', '$' + n) }
+  const L = trace.clientWidth || 300, H = 190, g = Math.max(...marques.map((v) => ecrire(v).length)) * 7 + 10, d = 8, h = 10, b = 26
+  const t0 = pts[0][0], t1 = dernier[0], X = (s) => g + (L - g - d) * (s - t0) / (t1 - t0), Y = (v) => H - b - (H - b - h) * (v - bas) / (haut - bas)
+  const court = t1 - t0 < 2 * 86400, date = (s) => quand(s, court ? { ...JOUR, hour: '2-digit', minute: '2-digit' } : t1 - t0 > 300 * 86400 ? { month: 'short', year: '2-digit' } : JOUR)
+  trace.innerHTML = `<svg viewBox="0 0 ${L} ${H}" aria-hidden="true">
+    ${marques.map((v) => `<path class="regle" d="M${g} ${Y(v).toFixed(1)}H${L - d}"/><text x="${g - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${ecrire(v)}</text>`).join('')}
+    ${[[t0, 'start'], ...(L > 260 && !court ? [[(t0 + t1) / 2, 'middle']] : []), [t1, 'end']].map(([s, a]) => `<text x="${X(s).toFixed(1)}" y="${H - 6}" text-anchor="${a}">${date(s)}</text>`).join('')}
+    <path class="ligne" d="M${pts.map(([s, v]) => X(s).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}"/>
+    <path class="viseur" hidden/><circle class="point" r="5" cx="${X(t1).toFixed(1)}" cy="${Y(dernier[1]).toFixed(1)}"/></svg><div class="bulle-cours" hidden><b></b><span></span></div>`
+  const viseur = trace.querySelector('.viseur'), point = trace.querySelector('.point'), bulle = trace.querySelector('.bulle-cours')
+  let vu = pts.length - 1
+  const viser = (i) => {
+    vu = Math.max(0, Math.min(pts.length - 1, i))
+    const [s, v] = pts[vu], x = X(s)
+    viseur.removeAttribute('hidden'); viseur.setAttribute('d', `M${x} ${h}V${H - b}`)
+    point.setAttribute('cx', x); point.setAttribute('cy', Y(v))
+    bulle.hidden = false
+    bulle.firstChild.textContent = dollars(v); bulle.lastChild.textContent = quand(s, { ...JOUR, hour: '2-digit', minute: '2-digit' })
+    bulle.style.transform = `translate(${Math.max(0, Math.min(L - bulle.offsetWidth, x - bulle.offsetWidth / 2))}px,${Y(v) > 76 ? Y(v) - 66 : Y(v) + 14}px)`
+  }
+  const lacher = () => { viseur.setAttribute('hidden', ''); bulle.hidden = true; vu = pts.length - 1; point.setAttribute('cx', X(t1)); point.setAttribute('cy', Y(dernier[1])) }
+  const proche = (s) => pts.reduce((m, p, i) => Math.abs(p[0] - s) < Math.abs(pts[m][0] - s) ? i : m, 0)
+  trace.onpointermove = trace.onpointerdown = (e) => viser(proche(t0 + (e.clientX - trace.getBoundingClientRect().left - g) / (L - g - d) * (t1 - t0)))
+  trace.onpointerleave = trace.onblur = lacher
+  trace.onkeydown = (e) => { const k = { ArrowLeft: -1, ArrowRight: 1, Home: -1e9, End: 1e9 }[e.key]; if (k) { e.preventDefault(); viser(vu + k) } }
+
+  // Les memes chiffres en tableau : le dernier releve de chaque jour.
+  const parJour = new Map(pts.map(([s, v]) => [new Date(s * 1000).toDateString(), [s, v]]))
+  fig.querySelector('.liste').innerHTML = `<table><tbody>${[...parJour.values()].reverse().map(([s, v]) => `<tr><td>${quand(s, { day: 'numeric', month: 'long', year: 'numeric' })}</td><td>${echapper(dollars(v))}</td></tr>`).join('')}</tbody></table>`
 }
 
 /* ---------- Portefeuille ---------- */
