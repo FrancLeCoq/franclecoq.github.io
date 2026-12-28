@@ -185,8 +185,6 @@ function demarrerActu() {
   addEventListener('hashchange', () => { lireAdresse(); document.querySelector('.puces [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }) })
   document.addEventListener('langue', afficher)
   $('lien-hot').href = $('affiche-groupe').href = CONFIG.groupePrive; $('lien-membre').href = CONFIG.groupeMembre
-  $('sous-hot').hidden = !CONFIG.sousCategories.length
-  $('sous-hot').lastElementChild.innerHTML = CONFIG.sousCategories.map((s) => `<a class="btn clair" href="${echapper(s.lien)}" target="_blank" rel="noopener nofollow">${t(echapper(s.fr), echapper(s.en))}</a>`).join('')
   $('affiche-entree').addEventListener('click', ouvrirHot)
   $('plus').firstElementChild.addEventListener('click', () => { fil.vus += PAR_PAGE; afficher() })
   $('neuf').firstElementChild.addEventListener('click', montrerNouvelles)
