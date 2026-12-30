@@ -3,7 +3,7 @@
 //  relus noeud par noeud : seuls le gras, l'italique et les liens
 //  https passent, tout le reste devient du texte simple.
 // ================================================================
-const PAR_PAGE = 20, PERIODE = 5 * 60000, DUREE = 48 * 3600000   // le site garde 48 h, la suite est sur Telegram
+const PAR_PAGE = 20, PERIODE = 5 * 60000, DUREE = 72 * 3600000   // le site garde 72 h, la suite est sur Telegram
 const recent = (i) => Date.parse(i.le) > Date.now() - DUREE
 const fil = { items: memoire.json('site_fil') || [], attente: [], vus: PAR_PAGE, rubrique: 'tout', maj: 0, panne: false, essai: false }
 const $ = (id) => document.getElementById(id)
@@ -65,14 +65,11 @@ function ligne(item) {
     lignes.forEach((l, i) => { if (i) p.append(document.createElement('br')); p.append(nettoyer(l)) })
     bloc.append(p)
   }
+  const vue = item.media && (item.photo || Date.now() - Date.parse(item.le) > 1200000) ? media(item, titre) : null
+  if (vue) (bloc.querySelector('h3') || rub).before(vue)
   if (/^https:\/\/t\.me\//.test(item.lien)) {
     const pied = document.createElement('div'); pied.className = 'pied-actu'
-    if (item.media) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'voir'
-      b.textContent = item.media === 'video' ? dit('Voir la vidéo', 'Watch the video') : dit('Voir la photo', 'See the photo')
-      b.addEventListener('click', () => { b.remove(); pied.before(telegram(item.id)) })
-      pied.append(b)
-    }
+    if (item.media && !vue) pied.append(boutonTelegram(item))
     const a = document.createElement('a'); a.className = 'src'; a.href = item.lien; a.target = '_blank'; a.rel = 'noopener'
     a.textContent = item.rubrique === 'golden' ? dit('Voir dans le groupe privé', 'See in the private group') : dit('Réagir sur Telegram', 'React on Telegram')
     pied.append(a); bloc.append(pied)
@@ -81,8 +78,65 @@ function ligne(item) {
   return li
 }
 
-// Photo ou video : le message de Telegram, affiche par Telegram (rien n'est copie ici).
-// Charge seulement au clic. La fenetre annonce sa hauteur par un message.
+/* ---------- Photos et videos, dans la page ----------
+   Copie GitHub d'abord (72 h). Une actu de moins de 20 minutes n'y est pas forcement encore : son adresse directe
+   passe alors devant. Aucune des deux ne repond : on revient au message de Telegram, au clic. */
+const FRAICHE = 20 * 60000
+const adresses = (item, copie, direct) => (Date.now() - Date.parse(item.le) < FRAICHE ? [direct, copie] : [copie, direct]).filter((u) => /^https:\/\//.test(u || ''))
+function boutonTelegram(item) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'voir'
+  b.textContent = item.media === 'video' ? dit('Voir la vidéo', 'Watch the video') : dit('Voir la photo', 'See the photo')
+  b.addEventListener('click', () => { const pied = b.parentElement; b.remove(); pied.before(telegram(item.id)) })
+  return b
+}
+function media(item, titre) {
+  const f = document.createElement('figure'), b = document.createElement('button'), img = document.createElement('img'), video = item.media === 'video'
+  f.className = 'media' + (video ? ' film' : ''); f.style.setProperty('--r', item.ratio || .5625)
+  const suite = adresses(item, `${CONFIG.medias}${item.id}-${langue}.jpg`, item.photo?.[langue])
+  img.alt = titre; img.loading = 'lazy'; img.decoding = 'async'; img.src = suite.shift()
+  img.addEventListener('load', () => { f.style.setProperty('--r', (img.naturalHeight / img.naturalWidth).toFixed(4)); f.classList.add('la') })
+  img.addEventListener('error', () => {
+    if (suite.length) { img.src = suite.shift(); return }
+    if (video && f.querySelector('video')) return
+    const pied = f.parentElement?.querySelector('.pied-actu')
+    f.remove(); pied?.prepend(boutonTelegram(item))
+  })
+  b.type = 'button'; b.setAttribute('aria-label', (video ? dit('Lire la vidéo : ', 'Play the video: ') : dit('Agrandir la photo : ', 'Enlarge the photo: ')) + titre)
+  b.addEventListener('click', () => { video ? lireVideo(item, f, b) : agrandir(img) })
+  b.append(img); f.append(b)
+  return f
+}
+// GitHub sert ses fichiers sans dire que ce sont des videos : on la charge en entier, puis on la lit d'ici.
+async function lireVideo(item, f, b) {
+  if (f.classList.contains('charge')) return
+  f.classList.add('charge')
+  const v = document.createElement('video'); v.controls = v.playsInline = v.autoplay = true
+  const jouer = (src) => new Promise((ok, non) => { v.oncanplay = ok; v.onerror = non; v.src = src })
+  for (const u of adresses(item, `${CONFIG.medias}${item.id}.mp4`, item.video)) {
+    try {
+      if (!u.startsWith(CONFIG.medias)) await jouer(u)
+      else {
+        const rep = await fetch(u); if (!rep.ok) continue
+        await jouer(URL.createObjectURL(new Blob([await rep.arrayBuffer()], { type: 'video/mp4' })))
+      }
+      f.classList.remove('charge'); f.classList.add('joue'); v.oncanplay = v.onerror = null
+      f.style.setProperty('--r', (v.videoHeight / v.videoWidth || .5625).toFixed(4))
+      b.replaceWith(v); v.focus({ preventScroll: true }); v.play().catch(() => { /* le visiteur appuiera sur lecture */ })
+      return
+    } catch { /* adresse suivante */ }
+  }
+  f.replaceWith(telegram(item.id))
+}
+function agrandir(img) {
+  const d = document.createElement('dialog'), grande = document.createElement('img'), x = document.createElement('button')
+  d.className = 'loupe'; grande.src = img.currentSrc || img.src; grande.alt = img.alt
+  x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', dit('Fermer', 'Close'))
+  d.append(grande, x); document.body.append(d)
+  d.addEventListener('click', () => d.close()); d.addEventListener('close', () => d.remove())
+  d.showModal()
+}
+
+// Secours : le message de Telegram, affiche par Telegram. Charge seulement au clic. La fenetre annonce sa hauteur par un message.
 const GROUPE = CONFIG.reseaux.telegram.split('/').pop()
 function telegram(id) {
   const f = document.createElement('iframe')
@@ -114,7 +168,7 @@ async function chargerHot() {
 function afficher() {
   const r = fil.rubrique, zone = $('fil'), chaud = r === 'hot'
   const choisis = chaud ? (hot.ok && hot.items) || [] : fil.items.filter((i) => RUBRIQUES[i.rubrique] && i.rubrique !== 'hot' && recent(i) && (r === 'tout' || i.rubrique === r))
-  document.querySelectorAll('[class*="rub-"]').forEach((a) => { a.classList.contains('rub-' + r) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') })
+  document.querySelectorAll('[class*="rub-"],.fil-tout').forEach((a) => { a.classList.contains('rub-' + r) || (a.classList.contains('fil-tout') && !chaud) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') })
   $('titre-fil').innerHTML = r === 'tout' ? t('Fil d’actu en continu', 'Nonstop news feed') : nomRubrique(RUBRIQUES[r])
   $('avis-hot').hidden = !chaud || hot.ok; $('entree-hot').hidden = !chaud || !hot.ok; $('etat').hidden = chaud
   $('devise').hidden = r !== 'tout'
@@ -136,7 +190,7 @@ function afficher() {
   $('vide').innerHTML = fil.panne
     ? t(`Le fil ne répond pas pour l’instant. Les mêmes actus sont sur <a href="${CONFIG.reseaux.telegram}">Telegram</a>.`, `The feed is not responding right now. The same news is on <a href="${CONFIG.reseaux.telegram}">Telegram</a>.`)
     : !fil.essai ? t('Chargement des actus…', 'Loading the news…')
-    : t(`Aucune actu dans cette rubrique ces dernières 48 h. Les précédentes sont sur <a href="${CONFIG.reseaux.telegram}" target="_blank" rel="noopener">Telegram</a>.`, `No news in this section over the last 48 hours. Earlier stories are on <a href="${CONFIG.reseaux.telegram}" target="_blank" rel="noopener">Telegram</a>.`)
+    : t(`Aucune actu dans cette rubrique ces dernières 72 h. Les précédentes sont sur <a href="${CONFIG.reseaux.telegram}" target="_blank" rel="noopener">Telegram</a>.`, `No news in this section over the last 72 hours. Earlier stories are on <a href="${CONFIG.reseaux.telegram}" target="_blank" rel="noopener">Telegram</a>.`)
   dire()
 }
 function dire() {
@@ -180,10 +234,10 @@ function lireAdresse() {
   afficher()
 }
 
-// Les rubriques, dans une liste qui s'ouvre sous son bouton.
+// Les rubriques, dans une liste qui s'ouvre sous son bouton. Le Poulailler Interdit a sa place dans le menu.
 function menuRubriques() {
   const bouton = $('tri'), liste = $('tri-liste'), ouvrir = (oui) => { liste.hidden = !oui; bouton.setAttribute('aria-expanded', oui) }
-  liste.innerHTML = `<li><a class="rub-tout" href="#tout"><span class="emo" aria-hidden="true">🗞️</span>${t('Toutes les actus', 'All the news')}</a></li>` + Object.entries(RUBRIQUES).map(([id, r]) => `<li><a class="rub-${id}" href="#${id}">${nomRubrique(r)}</a></li>`).join('')
+  liste.innerHTML = `<li><a class="rub-tout" href="#tout"><span class="emo" aria-hidden="true">🗞️</span>${t('Toutes les actus', 'All the news')}</a></li>` + Object.entries(RUBRIQUES).filter(([id]) => id !== 'hot').map(([id, r]) => `<li><a class="rub-${id}" href="#${id}">${nomRubrique(r)}</a></li>`).join('')
   bouton.addEventListener('click', () => ouvrir(liste.hidden))
   liste.addEventListener('click', (e) => { if (e.target.closest('a')) { ouvrir(false); bouton.focus({ preventScroll: true }) } })
   document.addEventListener('click', (e) => { if (!e.target.closest('.tri')) ouvrir(false) })

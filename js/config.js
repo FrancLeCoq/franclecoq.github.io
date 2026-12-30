@@ -27,6 +27,8 @@ const CONFIG = {
   },
 
   api: 'https://mubqtnqulpyehkgubhnh.supabase.co/functions/v1',
+  // Photos et videos du fil : copies gardees 72 h sur GitHub (branche « medias », voir outils/medias.mjs).
+  medias: 'https://raw.githubusercontent.com/FrancLeCoq/franclecoq.github.io/medias/',
   // QR code : le telephone et le PC se parlent par ce canal. Cette cle est publique par nature, elle n'ouvre aucune donnee.
   direct: { adresse: 'wss://mubqtnqulpyehkgubhnh.supabase.co/realtime/v1/websocket', cle: 'sb_publishable_MbrOHPxXoldRT5aHzqBnqA_pqrdzVtl' },
   // Les jeux doivent rester sur la meme adresse que le site : c'est ce qui permet

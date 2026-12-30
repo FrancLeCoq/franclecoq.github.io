@@ -199,9 +199,10 @@ function monterPage(page) {
   shell.className = 'shell'
   contenu.replaceWith(shell)
   shell.innerHTML = `<nav class="side" data-label-fr="Menu principal" data-label-en="Main menu">
-    ${lien('index.html#tout', t('Fil d’actu en continu', 'Nonstop news feed'), page === 'actu', 'lv1')}
+    ${lien('index.html#tout', t('Fil d’actu en continu', 'Nonstop news feed'), page === 'actu', 'lv1 fil-tout')}
     ${lien('franc.html', '$FRANC', page === 'franc', 'lv1')}
     <ul><li>${lien('wallet.html', '<span class="etat-wallet"></span>', page === 'wallet')}</li></ul>
+    ${lien('index.html#hot', `<span aria-hidden="true">${RUBRIQUES.hot.e}</span> ${t(RUBRIQUES.hot.fr, RUBRIQUES.hot.en)}`, false, 'lv1 rub-hot')}
     ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux' && !jeuOuvert, 'lv1')}
     <ul class="jeux">${JEUX.map((j) => `<li>${lien('jeu.html?j=' + j.slug, t(echapper(j.fr.nom), echapper(j.en.nom)), j.slug === jeuOuvert)}</li>`).join('')}</ul>
     ${lien('nous.html', t('Qui sommes-nous ?', 'About us'), page === 'nous', 'lv1')}
@@ -209,7 +210,7 @@ function monterPage(page) {
   shell.append(contenu)
   battreHeure(document.querySelectorAll('.horloge span'))
 
-  const onglet = (id, href, texte, actif) => `<a href="${href}"${actif ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${TRAITS[id]}</svg>${texte}</a>`
+  const onglet = (id, href, texte, actif, classe = '') => `<a href="${href}" class="${classe}"${actif ? ' aria-current="page"' : ''}>${TRAITS[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${TRAITS[id]}</svg>` : `<span class="signe" aria-hidden="true">${id}</span>`}${texte}</a>`
   const pied = document.createElement('div')
   pied.innerHTML = `<footer class="pied">
     <p>${t('Le $FRANC est un jeton communautaire très volatil. N’y mets que ce que tu acceptes de perdre.', '$FRANC is a highly volatile community token. Only put in what you can afford to lose.')}</p>
@@ -217,8 +218,9 @@ function monterPage(page) {
     <p><a href="mentions.html">${t('Mentions légales et données', 'Legal notice and data')}</a></p>
   </footer>
   <nav class="tabs" data-label-fr="Menu principal" data-label-en="Main menu">
-    ${onglet('actu', 'index.html', t('Actu', 'News'), page === 'actu')}
+    ${onglet('actu', 'index.html', t('Actu', 'News'), page === 'actu', 'fil-tout')}
     ${onglet('franc', 'franc.html', '$FRANC', page === 'franc' || page === 'wallet')}
+    ${onglet(RUBRIQUES.hot.e, 'index.html#hot', t('Interdit', 'Adults'), false, 'rub-hot')}
     ${onglet('jeux', 'jeux.html', t('Jeux', 'Games'), page === 'jeux')}
     ${onglet('nous', 'nous.html', t('Qui ?', 'About'), page === 'nous')}
   </nav>`
