@@ -156,14 +156,14 @@ const JEUX = [
      "t": "Modes",
      "l": [
       "🎯 Jeu libre — choisis un niveau et vise ton meilleur score",
-      "🗺️ Aventure (détenteurs) — niveaux enchaînés, 3 vies, objectifs de lignes, $FRANC virtuels et TOP 3"
+      "🗺️ Aventure (détenteurs) — 4 mondes à traverser avec 3 vies : lignes, œufs d'or ou score à atteindre, $FRANC virtuels et TOP 3"
      ]
     },
     {
      "t": "Difficulté",
      "l": [
-      "🟢 Facile 8×8 · 🟡 Normal 8×8 (Tétrominos) — pour tous",
-      "🟠 Difficile 8×8 · 🔴 Expert 9×9 — détenteurs de $FRANC"
+      "🟢 Facile · 🟡 Normal — pour tous, sur une grille 8×8",
+      "🟠 Difficile · 🔴 Expert (des pièces bien plus biscornues) — détenteurs de $FRANC"
      ]
     }
    ],
@@ -187,14 +187,14 @@ const JEUX = [
      "t": "Modes",
      "l": [
       "🎯 Free Play — pick a tier, chase your high score",
-      "🗺️ Adventure (holders) — chained levels, 3 lives, line goals, virtual $FRANC & TOP-3"
+      "🗺️ Adventure (holders) — 4 worlds to cross with 3 lives: lines, golden eggs or score goals, virtual $FRANC & TOP-3"
      ]
     },
     {
      "t": "Difficulty",
      "l": [
-      "🟢 Easy 8×8 · 🟡 Normal 8×8 (Tetrominos) — everyone",
-      "🟠 Hard 8×8 · 🔴 Expert 9×9 — $FRANC holders"
+      "🟢 Easy · 🟡 Normal — everyone, on an 8×8 grid",
+      "🟠 Hard · 🔴 Expert (much trickier pieces) — $FRANC holders"
      ]
     }
    ],
@@ -402,7 +402,7 @@ const JEUX = [
      "l": [
       "🟢 Vert — bonne lettre, bien placée",
       "🟠 Orange — bonne lettre, mal placée",
-      "🎯 3 difficultés : Facile (4 lettres), Moyen (5), Dur (6)",
+      "🎯 5 difficultés — des mots de 4 à 8 lettres",
       "🎮 Grille libre — entraîne-toi à ton rythme",
       "🏆 Compétition — enchaîne les mots avec 3 vies, gagne des $FRANC virtuels et vise le TOP 3",
       "🔤 La première lettre est donnée, et tu as 6 essais"
@@ -410,7 +410,7 @@ const JEUX = [
     }
    ],
    "gratuit": "Mode Facile (4 lettres), sans limite",
-   "holder": "Moyen et Dur + le mode Compétition et ses $FRANC virtuels"
+   "holder": "Mots de 5 à 8 lettres + le mode Compétition et ses $FRANC virtuels"
   },
   "en": {
    "nom": "Motus",
@@ -421,7 +421,7 @@ const JEUX = [
      "l": [
       "🟢 Green — right letter, right spot",
       "🟠 Orange — right letter, wrong spot",
-      "🎯 3 difficulties: Easy (4 letters), Medium (5), Hard (6)",
+      "🎯 5 difficulties — from 4-letter to 8-letter words",
       "🎮 Free Play — practice at your own pace",
       "🏆 Competition — chain words with 3 lives, earn virtual $FRANC & climb the TOP 3",
       "🔤 The first letter is given, and you have 6 tries"
@@ -429,7 +429,7 @@ const JEUX = [
     }
    ],
    "gratuit": "Easy mode (4 letters), unlimited",
-   "holder": "Medium & Hard + Competition mode + virtual $FRANC economy"
+   "holder": "5 to 8-letter words + Competition mode & virtual $FRANC"
   }
  },
  {
@@ -445,15 +445,16 @@ const JEUX = [
      "t": "Règles",
      "l": [
       "🔤 Glisse le doigt sur les mots cachés — à l'horizontale, à la verticale, en diagonale et à l'envers",
-      "🎯 5 difficultés : Très Facile → Très Dur (grilles plus grandes, plus de mots, tracés plus tordus)",
+      "🎯 5 difficultés : de 6 mots dans une grille 8×8 à 14 mots, dans tous les sens, en 13×13",
+      "❤️ Trois erreurs et la partie s'arrête — un geste trop court ne compte pas",
       "🎮 Grille unique — choisis une difficulté et termine la grille",
       "🏆 Compétition — enchaîne les grilles avec 3 vies, gagne des $FRANC virtuels et vise le TOP 3",
       "💡 Indices et première lettre révélée (payants en $FRANC virtuels en Compétition)"
      ]
     }
    ],
-   "gratuit": "Grilles Très Facile et Facile",
-   "holder": "Moyen, Dur et Très Dur + le mode Compétition et ses $FRANC virtuels"
+   "gratuit": "Grilles Facile et Moyen",
+   "holder": "Difficile, Expert et Légende + le mode Compétition et ses $FRANC virtuels"
   },
   "en": {
    "nom": "Word Search",
@@ -463,15 +464,16 @@ const JEUX = [
      "t": "Rules",
      "l": [
       "🔤 Swipe across the hidden words — horizontal, vertical, diagonal & reversed",
-      "🎯 5 difficulties: Very Easy → Very Hard (bigger grids, more words, trickier paths)",
+      "🎯 5 difficulties: from 6 words in an 8×8 grid to 14 words, in every direction, in 13×13",
+      "❤️ Three mistakes and the game stops — a swipe that is too short does not count",
       "🎮 Single Grid — pick a difficulty and clear the grid",
       "🏆 Competition — chain grids with 3 lives, earn virtual $FRANC & climb the TOP 3",
       "💡 Hints & first-letter Reveal available (at a $FRANC cost in Competition)"
      ]
     }
    ],
-   "gratuit": "Very Easy & Easy grids",
-   "holder": "Medium, Hard & Very Hard + Competition mode + virtual $FRANC economy"
+   "gratuit": "Easy & Medium grids",
+   "holder": "Hard, Expert & Legend + Competition mode & virtual $FRANC"
   }
  },
  {
@@ -500,7 +502,7 @@ const JEUX = [
   },
   "en": {
    "nom": "Chicken Hang",
-   "accroche": "Guess the word before Francis runs out of rope!",
+   "accroche": "Guess the word before Francis runs out of feathers!",
    "sections": [
     {
      "t": "Rules",
@@ -689,17 +691,17 @@ const JEUX = [
   "genre": "elevage",
   "fr": {
    "nom": "Egg Clicker",
-   "accroche": "Produis tes œufs, achète des bâtiments et bâtis une ferme grande comme un empire !",
+   "accroche": "Une île en 3D, un coq qui pond, et une ferme qui grandit jusque dans l'espace !",
    "sections": [
     {
      "t": "Règles",
      "l": [
-      "🖱️ Tape sur Francis pour ramasser des œufs à la main",
+      "🖱️ Tape Francis pour pondre : le combo monte jusqu'à ×5, puis vient la fièvre. Cocorico chargé ? Appuie sur le mégaphone !",
       "🏚️ Achète 10 producteurs — du Poussin curieux au Paradoxe du coq — pour produire des œufs tout seul",
-      "⚡ Débloque 17 améliorations pour multiplier ta production",
-      "🏆 Gagne 15 trophées — chacun donne +1 % de bonus global",
+      "⚡ 27 améliorations, 31 trophées (+1 % de production chacun) et 10 costumes pour Francis",
       "🪶 Prestige à 1 milliard d'œufs pour gagner des Plumes d'Or (+2 % permanent chacune)",
-      "🌧️ Jour et nuit, météo… et gare aux renards : ils mangent la moitié de tes œufs, sauf si tu appelles le chasseur (10 000 🥚) !",
+      "🌧️ Météo et surprises : dissipe l'orage, répare un bâtiment foudroyé, attrape la poule d'or, sauve la vache d'un OVNI, repousse le Baron Goupil…",
+      "🦊 Gare aux renards en ton absence : défends la ferme toi-même, ou appelle le chasseur (10 000 🥚)",
       "💾 Ta ferme est sauvegardée sur ton appareil et continue de produire en ton absence"
      ]
     }
@@ -709,17 +711,17 @@ const JEUX = [
   },
   "en": {
    "nom": "Egg Clicker",
-   "accroche": "Produce your eggs, buy buildings and grow a farm the size of an empire!",
+   "accroche": "A 3D island, a rooster that lays, and a farm that grows all the way to space!",
    "sections": [
     {
      "t": "Rules",
      "l": [
-      "🖱️ Tap Francis to collect eggs manually",
+      "🖱️ Tap Francis to lay eggs: the combo goes up to ×5, then comes the fever. Cock-a-doodle-doo ready? Hit the megaphone!",
       "🏚️ Buy 10 producers — from the Curious Chick to the Rooster Paradox — for automatic egg production",
-      "⚡ Unlock 17 upgrades to multiply your output",
-      "🏆 Earn 15 trophies — each one gives +1% global bonus",
+      "⚡ 27 upgrades, 31 trophies (+1% output each) and 10 costumes for Francis",
       "🪶 Prestige at 1B eggs to earn Golden Feathers (+2% permanent each)",
-      "🌧️ Live day/night cycle, weather events… and watch out for the foxes: they eat half your eggs… unless you call the hunter (10,000 🥚)!",
+      "🌧️ Weather and surprises: break up the storm, repair a building hit by lightning, catch the golden hen, save the cow from a UFO, beat Baron Goupil…",
+      "🦊 Beware of the foxes while you're away: defend the farm yourself, or call the hunter (10,000 🥚)",
       "💾 Your farm is saved on your device and keeps producing while you're away"
      ]
     }
