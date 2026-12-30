@@ -22,7 +22,8 @@ const RUBRIQUES = {
   hot: { e: '🔞', fr: 'Le Poulailler Interdit', en: 'Hot Wings' },
 }
 // Windows n'a pas d'emoji drapeau (il ecrit « FR ») : on montre le drapeau dessine du site.
-const nomRubrique = (r) => `<span class="emo" aria-hidden="true">${r.e === '🇫🇷' ? DRAPEAUX.fr : r.e}</span>${t(r.fr, r.en)}`
+// L'emoji devant, sauf pour Le Poulailler Interdit 🔞, ou il suit.
+const nomRubrique = (r) => { const e = `<span aria-hidden="true"${r === RUBRIQUES.hot ? '' : ' class="emo"'}>${r.e === '🇫🇷' ? DRAPEAUX.fr : r.e}</span>`, nom = t(r.fr, r.en); return r === RUBRIQUES.hot ? nom + '&nbsp;' + e : e + nom }
 
 /* ---------- Memoire locale (jamais bloquante : navigation privee, stockage plein...) ---------- */
 const memoire = {
@@ -202,7 +203,7 @@ function monterPage(page) {
     ${lien('index.html#tout', t('Fil d’actu en continu', 'Nonstop news feed'), page === 'actu', 'lv1 fil-tout')}
     ${lien('franc.html', '$FRANC', page === 'franc', 'lv1')}
     <ul><li>${lien('wallet.html', '<span class="etat-wallet"></span>', page === 'wallet')}</li></ul>
-    ${lien('index.html#hot', `<span aria-hidden="true">${RUBRIQUES.hot.e}</span> ${t(RUBRIQUES.hot.fr, RUBRIQUES.hot.en)}`, false, 'lv1 rub-hot')}
+    ${lien('index.html#hot', nomRubrique(RUBRIQUES.hot), false, 'lv1 rub-hot')}
     ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux' && !jeuOuvert, 'lv1')}
     <ul class="jeux">${JEUX.map((j) => `<li>${lien('jeu.html?j=' + j.slug, t(echapper(j.fr.nom), echapper(j.en.nom)), j.slug === jeuOuvert)}</li>`).join('')}</ul>
     ${lien('nous.html', t('Qui sommes-nous ?', 'About us'), page === 'nous', 'lv1')}

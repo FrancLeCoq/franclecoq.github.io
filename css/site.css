@@ -144,16 +144,19 @@ h3{font-size:1.12rem}
 .btn:active{transform:scale(.98)}
 .btn.or{background:var(--gold);color:var(--ink)}
 .btn.or:hover{background:#FFD566}
-/* Bouton JOUER : vert emeraude qui clignote doucement (deux verts en fondu, et un halo). Le jaune fait pareil. */
-.vert,.jaune{position:relative;isolation:isolate;border:0}
+/* Bouton JOUER : vert emeraude qui clignote doucement (deux verts en fondu, et un halo). Le jaune et le violet font pareil. */
+.vert,.jaune,.nuit{position:relative;isolation:isolate;border:0}
 .vert{color:#04301C!important;background:linear-gradient(180deg,#46D991,#1DB56C)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(4,80,44,.28),0 6px 16px rgba(5,70,40,.36)!important}
-.vert::before,.vert::after,.jaune::before,.jaune::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:0;animation:clignote 1.25s ease-in-out infinite alternate}
+.vert::before,.vert::after,.jaune::before,.jaune::after,.nuit::before,.nuit::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:0;animation:clignote 1.25s ease-in-out infinite alternate}
 .vert::before{background:linear-gradient(180deg,#A6FFD0,#38F093)}
 .vert::after{box-shadow:0 0 0 5px rgba(120,255,190,.42),0 0 26px 8px rgba(60,240,150,.7)}
 .jaune{color:#3A2100!important;background:linear-gradient(180deg,#FFDD57,#FFB400)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -3px 0 rgba(150,84,0,.28),0 6px 16px rgba(130,72,0,.32)!important}
 .jaune::before{background:linear-gradient(180deg,#FFF3A8,#FFD21F)}
 .jaune::after{box-shadow:0 0 0 5px rgba(255,220,90,.45),0 0 26px 8px rgba(255,190,20,.75)}
-.vert:hover::before,.vert:hover::after,.jaune:hover::before,.jaune:hover::after{animation:none;opacity:1}
+.nuit{color:#fff!important;background:linear-gradient(180deg,#5A2470,#2A0F33)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.3),0 6px 16px rgba(42,15,51,.36)!important}
+.nuit::before{background:linear-gradient(180deg,#A544C6,#6A2390)}
+.nuit::after{box-shadow:0 0 0 5px rgba(232,130,240,.42),0 0 26px 8px rgba(205,70,220,.62)}
+.vert:hover::before,.vert:hover::after,.jaune:hover::before,.jaune:hover::after,.nuit:hover::before,.nuit:hover::after{animation:none;opacity:1}
 .en-jeu .vert::before,.en-jeu .vert::after{animation:none}
 @keyframes clignote{0%,18%{opacity:0}82%,100%{opacity:1}}
 .btn.clair{background:var(--paper-2);color:var(--ink)}
@@ -207,7 +210,7 @@ h3{font-size:1.12rem}
 .voir::before{content:"";display:inline-block;border-left:9px solid var(--violet-d);border-block:6px solid transparent;margin-right:9px;vertical-align:-1px}
 .voir:hover{background:#F5D9EF}
 /* Photo ou video de l'actu. --r : hauteur / largeur ; une image haute reste entiere, moins large. */
-.media{position:relative;width:min(100%,calc(min(560px,72vh)/var(--r)));margin:8px 0 12px;aspect-ratio:1/var(--r);border-radius:16px;overflow:hidden;background:var(--paper-2);box-shadow:0 6px 18px rgba(42,15,51,.16)}
+.media{position:relative;width:min(100%,calc(min(560px,72vh)/var(--r)));margin:14px 0 12px;aspect-ratio:1/var(--r);border-radius:16px;overflow:hidden;background:var(--paper-2);box-shadow:0 6px 18px rgba(42,15,51,.16)}
 .media button{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .media.film button{cursor:pointer}
 .media img,.media video{display:block;width:100%;height:100%;object-fit:cover;background:var(--paper-2)}

@@ -66,7 +66,7 @@ function ligne(item) {
     bloc.append(p)
   }
   const vue = item.media && (item.photo || Date.now() - Date.parse(item.le) > 1200000) ? media(item, titre) : null
-  if (vue) (bloc.querySelector('h3') || rub).before(vue)
+  if (vue) bloc.append(vue)   // le texte d'abord, l'image dessous
   if (/^https:\/\/t\.me\//.test(item.lien)) {
     const pied = document.createElement('div'); pied.className = 'pied-actu'
     if (item.media && !vue) pied.append(boutonTelegram(item))
