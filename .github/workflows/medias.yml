@@ -3,7 +3,8 @@
 name: Photos et vidéos du fil
 on:
   schedule:
-    - cron: '4,14,24,34,44,54 * * * *'
+    # GitHub rattache l'horaire a l'auteur du dernier commit qui change cette ligne : il lui faut les droits sur ce depot.
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
