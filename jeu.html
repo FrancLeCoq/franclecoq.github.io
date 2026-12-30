@@ -14,19 +14,19 @@
 <link rel="icon" href="img/icone.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icone.png">
 <link rel="preload" href="fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=12">
+<link rel="stylesheet" href="css/site.css?v=13">
 <script src="js/config.js"></script>
-<script src="js/site.js?v=11"></script>
+<script src="js/site.js?v=12"></script>
 </head>
 <body>
 <main id="contenu">
 <div class="jeu" id="jeu">
   <div>
-    <div class="scene" id="scene"><video id="fond" muted loop playsinline preload="none"></video><button type="button" class="btn or" id="jouer"><span lang="fr">Jouer</span><span lang="en">Play</span></button></div>
+    <div class="scene" id="scene"><video id="fond" muted loop playsinline preload="none"></video><button type="button" class="btn vert" id="jouer"><span lang="fr">JOUER</span><span lang="en">PLAY</span></button></div>
     <div class="sous">
       <button type="button" id="plein" hidden><span lang="fr">Plein écran</span><span lang="en">Full screen</span></button>
-      <a id="onglet" target="_blank"><span lang="fr">Ouvrir dans un onglet</span><span lang="en">Open in a new tab</span></a>
-      <a id="tg" target="_blank" rel="noopener"><span lang="fr">Jouer sur Telegram</span><span lang="en">Play on Telegram</span></a>
+      <a class="vert" id="onglet" target="_blank"><span lang="fr">JOUER dans un nouvel onglet</span><span lang="en">PLAY in a new tab</span></a>
+      <a class="vert" id="tg" target="_blank" rel="noopener"><span lang="fr">JOUER sur Telegram</span><span lang="en">PLAY on Telegram</span></a>
     </div>
     <section class="panel vues" id="vues" aria-labelledby="vues-titre">
       <h2 id="vues-titre"><span lang="fr">En pleine partie</span><span lang="en">Mid-game</span></h2>
@@ -41,8 +41,8 @@
         <div><b><span lang="fr">Gratuit</span><span lang="en">Free</span></b><span id="gratuit"></span></div>
         <div class="h"><b><span lang="fr">Holder d’1 $FRANC</span><span lang="en">Holding 1 $FRANC</span></b><span id="holder"></span></div>
       </div>
-      <p id="debloquer"><a href="wallet.html"><b><span lang="fr">J’ai du $FRANC : débloquer le jeu</span><span lang="en">I have $FRANC: unlock the game</span></b></a></p>
-      <p id="debloque" hidden><b><span lang="fr">Débloqué avec ton wallet.</span><span lang="en">Unlocked with your wallet.</span></b></p>
+      <p id="debloquer"><i class="point"></i><a href="wallet.html"><b><span lang="fr">J’ai du $FRANC : débloquer le jeu</span><span lang="en">I have $FRANC: unlock the game</span></b></a></p>
+      <p id="debloque" hidden><i class="point"></i><b><span lang="fr">Débloqué avec ton wallet.</span><span lang="en">Unlocked with your wallet.</span></b></p>
       <div id="regles"></div>
       <p class="small muted" lang="fr">Les scores des classements mondiaux ne comptent que depuis Telegram, qui prouve l’identité du joueur.</p>
     <p class="small muted" lang="en">World leaderboard scores only count from Telegram, which proves who the player is.</p>
@@ -56,7 +56,7 @@
 </main>
 <dialog class="loupe" id="loupe"><img alt=""><button type="button" class="btn or"><span lang="fr">Fermer</span><span lang="en">Close</span></button></dialog>
 <script src="js/jeux.js?v=4"></script>
-<script src="js/pages.js?v=10"></script>
+<script src="js/pages.js?v=11"></script>
 <script>monterPage('jeux'); demarrerJeu()</script>
 <noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript. <a href="https://t.me/LeCoqFrancis">Telegram</a></p></noscript>
 </body>

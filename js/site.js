@@ -200,10 +200,10 @@ function monterPage(page) {
   contenu.replaceWith(shell)
   shell.innerHTML = `<nav class="side" data-label-fr="Menu principal" data-label-en="Main menu">
     ${lien('index.html#tout', t('Fil d’actu en continu', 'Nonstop news feed'), page === 'actu', 'lv1')}
-    ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux' && !jeuOuvert, 'lv1')}
-    ${page === 'jeux' ? `<ul class="jeux">${JEUX.map((j) => `<li>${lien('jeu.html?j=' + j.slug, t(echapper(j.fr.nom), echapper(j.en.nom)), j.slug === jeuOuvert)}</li>`).join('')}</ul>` : ''}
     ${lien('franc.html', '$FRANC', page === 'franc', 'lv1')}
     <ul><li>${lien('wallet.html', '<span class="etat-wallet"></span>', page === 'wallet')}</li></ul>
+    ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux' && !jeuOuvert, 'lv1')}
+    <ul class="jeux">${JEUX.map((j) => `<li>${lien('jeu.html?j=' + j.slug, t(echapper(j.fr.nom), echapper(j.en.nom)), j.slug === jeuOuvert)}</li>`).join('')}</ul>
     ${lien('nous.html', t('Qui sommes-nous ?', 'About us'), page === 'nous', 'lv1')}
   </nav>`
   shell.append(contenu)
@@ -218,24 +218,25 @@ function monterPage(page) {
   </footer>
   <nav class="tabs" data-label-fr="Menu principal" data-label-en="Main menu">
     ${onglet('actu', 'index.html', t('Actu', 'News'), page === 'actu')}
-    ${onglet('jeux', 'jeux.html', t('Jeux', 'Games'), page === 'jeux')}
     ${onglet('franc', 'franc.html', '$FRANC', page === 'franc' || page === 'wallet')}
+    ${onglet('jeux', 'jeux.html', t('Jeux', 'Games'), page === 'jeux')}
     ${onglet('nous', 'nous.html', t('Qui ?', 'About'), page === 'nous')}
   </nav>`
   document.body.append(...pied.childNodes)
 
   document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => choisirLangue(b.dataset.l)))
+  // Partout ou l'etat du wallet est ecrit : point vert connecte, point rouge sinon (voir .point dans site.css).
   const direWallet = () => {
     const e = portefeuille.etat()
-    document.querySelectorAll('.etat-wallet').forEach((s) => { s.innerHTML = e ? t('Wallet connecté', 'Wallet connected') : t('Connecter mon wallet', 'Connect wallet') })
+    document.documentElement.classList.toggle('wallet-on', !!e)
+    document.querySelectorAll('.etat-wallet').forEach((s) => { s.innerHTML = '<i class="point"></i>' + (e ? t('Wallet connecté', 'Wallet connected') : t('Connecter mon wallet', 'Connect wallet')) })
   }
   // En haut a droite : connecte ou non, montant en $FRANC, puis sa valeur theorique au dernier cours connu.
   const direBourse = async () => {
     const b = document.querySelector('.bourse'), e = portefeuille.etat()
-    b.classList.toggle('on', !!e)
-    if (!e) { b.innerHTML = `<b>${t('Wallet non connecté', 'Wallet not connected')}</b><i>${t('Le connecter', 'Connect it')}</i>`; return }
+    if (!e) { b.innerHTML = `<b><i class="point"></i>${t('Wallet non connecté', 'Wallet not connected')}</b><i>${t('Le connecter', 'Connect it')}</i>`; return }
     const solde = Number(e.solde) || 0, entier = nombre(solde, { maximumFractionDigits: solde < 100 ? 2 : 0 }).replace(/\u202f/g, '\u00a0')
-    const ecrire = (valeur) => { b.innerHTML = `<span class="lu">${t('Wallet connecté', 'Wallet connected')}</span><b><span class="long">${entier}</span><span class="court">${solde < 1e5 ? entier : nombre(solde, { notation: 'compact', maximumFractionDigits: 1 })}</span> $FRANC</b><i>${valeur}</i>` }
+    const ecrire = (valeur) => { b.innerHTML = `<span class="lu">${t('Wallet connecté', 'Wallet connected')}</span><b><i class="point"></i><span class="long">${entier}</span><span class="court">${solde < 1e5 ? entier : nombre(solde, { notation: 'compact', maximumFractionDigits: 1 })}</span> $FRANC</b><i>${valeur}</i>` }
     if (!coursDemande) ecrire('&nbsp;')
     const cours = (await lireCours())?.[e.chaine], prix = cours?.price, pct = variation(cours)
     // A cote de la valeur : le cours de la blockchain du wallet, depuis 24 h.

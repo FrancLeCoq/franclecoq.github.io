@@ -56,6 +56,7 @@ function demarrerJeu() {
     if (typeof Coq !== 'undefined') Coq.pause(true)
     cadre = document.createElement('iframe')
     cadre.src = url; cadre.title = jeu[langue].nom; cadre.allow = 'fullscreen; autoplay; clipboard-write'
+    id('jeu').classList.add('en-jeu')   // les boutons ne clignotent plus a cote de la partie
     id('scene').replaceChildren(cadre); id('scene').scrollIntoView({ block: 'center' }); id('plein').hidden = !document.fullscreenEnabled
     cadre.addEventListener('load', () => cadre.contentWindow.focus())
   })
