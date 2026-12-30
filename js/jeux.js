@@ -1,5 +1,6 @@
 // Les 17 jeux du site. Pour en ajouter un : copier un bloc, changer les textes,
-// et deposer deux images dans img/jeux/ (slug.webp en 420x525, slug-xl.webp en grand).
+// et deposer deux images dans img/jeux/ (slug.webp en 420x525, slug-carte.webp en 640x640),
+// trois vues slug-1.webp a slug-3.webp et le film video/slug.mp4.
 //   url     : dossier du jeu, a cote de Wallet/ sur franclecoq.github.io
 //   tg      : nom court du jeu dans @FrancisLeCoqBot
 //   paysage : le jeu se joue a l'horizontale
@@ -90,6 +91,7 @@ const JEUX = [
  },
  {
   "slug": "tamagotchi",
+  "film": { "nom": "mars", "fr": "Le décollage pour Mars", "en": "Take-off to Mars" },
   "url": "tamagotchi/",
   "tg": "Tamagotchi",
   "genre": "elevage",

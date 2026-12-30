@@ -6,7 +6,7 @@ const nomJeu = (j) => t(echapper(j.fr.nom), echapper(j.en.nom))
 
 /* ---------- Grille des jeux ---------- */
 function demarrerJeux() {
-  document.getElementById('grille').innerHTML = JEUX.map((j, i) => `<li class="j-${j.slug}"><a href="jeu.html?j=${j.slug}"><img src="img/jeux/${j.slug}-xl.webp" alt="" width="${j.paysage ? 1100 : 620}" height="${j.paysage ? 619 : 1144}"${i > 4 ? ' loading="lazy"' : ''}><span class="n">${nomJeu(j)}</span><span class="g">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></a></li>`).join('')
+  document.getElementById('grille').innerHTML = JEUX.map((j, i) => `<li class="j-${j.slug}"><a href="jeu.html?j=${j.slug}"><img src="img/jeux/${j.slug}-carte.webp" alt="" width="${i ? 640 : 1290}" height="${i ? 640 : 627}"${i > 4 ? ' loading="lazy"' : ''}><span class="n">${nomJeu(j)}</span><span class="g">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></a></li>`).join('')
 }
 
 /* ---------- Un jeu ---------- */
@@ -22,7 +22,20 @@ function demarrerJeu() {
   id('jeu').classList.toggle('large', !!jeu.paysage)
   id('nom').innerHTML = nomJeu(jeu)
   id('accroche').innerHTML = t(echapper(jeu.fr.accroche), echapper(jeu.en.accroche))
-  id('fond').src = `img/jeux/${jeu.slug}-xl.webp`
+  // Dix secondes de vraie partie en boucle derriere le bouton Jouer ; image fixe si l'internaute economise ses donnees ou ses yeux.
+  const calme = matchMedia('(prefers-reduced-motion:reduce)').matches || navigator.connection?.saveData, film = (v, nom, seul) => {
+    v.muted = true; v.poster = `img/jeux/${nom}-1.webp`; v.src = `video/${nom}.mp4`
+    if (calme) { v.controls = seul; return }
+    new IntersectionObserver(([e]) => { e.isIntersecting && !cadre ? v.play().catch(() => {}) : v.pause() }, { threshold: .25 }).observe(v)
+  }
+  let cadre = null
+  film(id('fond'), jeu.slug, false)
+  const vue = (n) => `<button type="button"><img src="img/jeux/${jeu.slug}-${n}.webp" alt="${echapper(jeu[langue].nom)} ${n}" width="${jeu.paysage ? 960 : 645}" height="${jeu.paysage ? 540 : 1200}" loading="lazy"></button>`
+  id('photos').innerHTML = (jeu.film ? `<figure><video muted loop playsinline preload="none"></video><figcaption>${t(jeu.film.fr, jeu.film.en)}</figcaption></figure>` : '') + [1, 2, 3].map(vue).join('')
+  if (jeu.film) film(id('photos').querySelector('video'), jeu.film.nom, true)
+  const loupe = id('loupe')
+  id('photos').addEventListener('click', (e) => { const i = e.target.closest('button')?.firstChild; if (i) { loupe.firstChild.src = i.src; loupe.firstChild.alt = i.alt; loupe.showModal() } })
+  loupe.addEventListener('click', () => loupe.close())
   id('tg').href = CONFIG.bot + '/' + jeu.tg
   id('onglet').href = url
   id('gratuit').innerHTML = t(echapper(jeu.fr.gratuit), echapper(jeu.en.gratuit))
@@ -36,7 +49,6 @@ function demarrerJeu() {
   const i = JEUX.indexOf(jeu)
   id('autres').innerHTML = Array.from({ length: 8 }, (_, k) => JEUX[(i + k + 1) % JEUX.length]).map((j) => `<a href="jeu.html?j=${j.slug}">${vignette(j)}${nomJeu(j)}</a>`).join('')
 
-  let cadre = null
   id('jouer').addEventListener('click', () => {
     preparerJeux()
     // Sur telephone, le jeu prend tout l'ecran ; le bouton retour ramene ici.

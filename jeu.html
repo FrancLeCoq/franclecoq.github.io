@@ -14,7 +14,7 @@
 <link rel="icon" href="img/icone.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icone.png">
 <link rel="preload" href="fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=11">
+<link rel="stylesheet" href="css/site.css?v=12">
 <script src="js/config.js"></script>
 <script src="js/site.js?v=11"></script>
 </head>
@@ -22,12 +22,16 @@
 <main id="contenu">
 <div class="jeu" id="jeu">
   <div>
-    <div class="scene" id="scene"><img id="fond" alt=""><button type="button" class="btn or" id="jouer"><span lang="fr">Jouer</span><span lang="en">Play</span></button></div>
+    <div class="scene" id="scene"><video id="fond" muted loop playsinline preload="none"></video><button type="button" class="btn or" id="jouer"><span lang="fr">Jouer</span><span lang="en">Play</span></button></div>
     <div class="sous">
       <button type="button" id="plein" hidden><span lang="fr">Plein écran</span><span lang="en">Full screen</span></button>
       <a id="onglet" target="_blank"><span lang="fr">Ouvrir dans un onglet</span><span lang="en">Open in a new tab</span></a>
       <a id="tg" target="_blank" rel="noopener"><span lang="fr">Jouer sur Telegram</span><span lang="en">Play on Telegram</span></a>
     </div>
+    <section class="panel vues" id="vues" aria-labelledby="vues-titre">
+      <h2 id="vues-titre"><span lang="fr">En pleine partie</span><span lang="en">Mid-game</span></h2>
+      <div class="photos" id="photos"></div>
+    </section>
   </div>
   <div>
     <section class="panel stack">
@@ -50,8 +54,9 @@
   </div>
 </div>
 </main>
-<script src="js/jeux.js?v=3"></script>
-<script src="js/pages.js?v=9"></script>
+<dialog class="loupe" id="loupe"><img alt=""><button type="button" class="btn or"><span lang="fr">Fermer</span><span lang="en">Close</span></button></dialog>
+<script src="js/jeux.js?v=4"></script>
+<script src="js/pages.js?v=10"></script>
 <script>monterPage('jeux'); demarrerJeu()</script>
 <noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript. <a href="https://t.me/LeCoqFrancis">Telegram</a></p></noscript>
 </body>
