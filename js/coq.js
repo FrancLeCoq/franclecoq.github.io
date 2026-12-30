@@ -188,11 +188,11 @@ const Coq = (() => {
   }
   // Francis se rend a cet endroit du bandeau, en entrant d'abord s'il n'est pas la.
   const venir = (part, v) => { if (!F.la) entre(F, -F.l, 1); return marcher(F, () => W * part, v) }
-  // Son coin a lui : juste a droite de l'horloge ; sans horloge (telephone), tout au bord.
-  const coin = () => { const h = document.querySelector('.horloge')?.getBoundingClientRect(); return h?.width ? h.right + F.l * .55 : W > 700 ? W * .12 : F.l * .44 }
+  // Son coin a lui : juste a droite de l'heure et du cours ; sans eux (telephone), tout au bord.
+  const coin = () => { const h = document.querySelector('.coin')?.getBoundingClientRect(); return h?.width ? h.right + F.l * .55 : W > 700 ? W * .12 : F.l * .44 }
   // La ou il dort. Sur telephone : entre le wallet et les drapeaux, pour ne cacher ni l'un ni les autres.
   const lit = () => {
-    const bord = (s) => document.querySelector(s)?.getBoundingClientRect(), h = bord('.horloge'), w = bord('.bourse b'), d = bord('.lang')
+    const bord = (s) => document.querySelector(s)?.getBoundingClientRect(), h = bord('.coin'), w = bord('.bourse b'), d = bord('.lang')
     return h?.width || !w?.width || !d?.width || d.left < w.right ? coin() : (w.right + d.left) / 2
   }
   // De quel cote il a le plus de place : c'est de la qu'arrivent les autres.

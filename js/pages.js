@@ -6,17 +6,10 @@ const nomJeu = (j) => t(echapper(j.fr.nom), echapper(j.en.nom))
 
 /* ---------- Grille des jeux ---------- */
 function demarrerJeux() {
-  const boutons = document.getElementById('genres'), grille = document.getElementById('grille')
-  let genre = ''
-  const dessiner = () => {
-    boutons.innerHTML = [['', { fr: 'Tous', en: 'All' }], ...Object.entries(GENRES)].map(([id, g]) => `<button type="button" class="puce" data-g="${id}" aria-pressed="${id === genre}">${t(g.fr, g.en)}</button>`).join('')
-    grille.innerHTML = JEUX.filter((j) => !genre || j.genre === genre).map((j) => `<li><a href="jeu.html?j=${j.slug}">${vignette(j)}<span class="n">${nomJeu(j)}</span><span class="g">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></a></li>`).join('')
-  }
-  boutons.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return
-    genre = b.dataset.g; dessiner(); boutons.querySelector(`[data-g="${genre}"]`).focus()
-  })
-  dessiner()
+  const carte = (j, image) => `<li class="j-${j.slug}"><a href="jeu.html?j=${j.slug}">${image}<span class="n">${nomJeu(j)}</span><span class="g">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></a></li>`
+  const vedette = (j) => VEDETTES.includes(j.slug)
+  document.getElementById('vedettes').innerHTML = JEUX.filter(vedette).map((j) => carte(j, `<img src="img/jeux/${j.slug}-xl.webp" alt="" width="${j.paysage ? 1100 : 620}" height="${j.paysage ? 619 : 1144}">`)).join('')
+  document.getElementById('grille').innerHTML = JEUX.filter((j) => !vedette(j)).map((j) => carte(j, vignette(j))).join('')
 }
 
 /* ---------- Un jeu ---------- */

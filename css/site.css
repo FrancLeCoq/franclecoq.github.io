@@ -28,21 +28,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{position:relative;text-align:center;padding:26px 16px 18px}
 .brand{font:400 clamp(2.6rem,1.6rem + 4vw,4.6rem)/1 Bangers,Impact,sans-serif;color:var(--ink);text-decoration:none;letter-spacing:.02em;display:inline-block}
 /* L'heure, a gauche du titre, alignee sur le menu */
-.horloge{position:absolute;top:36px;left:calc(max(0px,50% - 620px) + 36px);display:flex;align-items:baseline;font:400 clamp(2.4rem,4.3vw,3.3rem)/1 Bangers,Impact,sans-serif;color:var(--ink)}
+.coin{position:absolute;top:36px;left:calc(max(0px,50% - 620px) + 36px);display:grid;justify-items:start}
+.horloge{display:flex;align-items:baseline;font:400 clamp(2.4rem,4.3vw,3.3rem)/1 Bangers,Impact,sans-serif;color:var(--ink)}
 .horloge span{width:.56em;text-align:center}
 .horloge i{width:.3em;text-align:center;font-style:normal}
+/* Le $FRANC depuis 24 h, sous l'heure */
+.tendance{margin-top:7px;text-align:left;font-size:1rem;font-weight:700;line-height:1.25;color:var(--ink);text-decoration:none}
+.tendance:hover{text-decoration:underline;text-underline-offset:3px}
+.tendance b{font-weight:800}
+.var i,.bourse .var i{font-style:normal;font-size:.72em;margin-right:.3em;vertical-align:.12em}
+.hausse i{color:var(--ok)}
+.baisse i{color:#C4201B}
 /* Le wallet, a droite du titre, en face de l'heure */
 .bourse{position:absolute;top:38px;right:max(calc(50% - 584px),124px);display:grid;justify-items:end;text-align:right;color:var(--ink);text-decoration:none;line-height:1.15}
-.bourse b{display:flex;align-items:center;gap:.4em;font:400 clamp(1.35rem,2vw,1.7rem)/1.15 Bangers,Impact,sans-serif;letter-spacing:.02em;white-space:nowrap}
+/* Fredoka : dans Bangers, le 1 et le 7 se confondent */
+.bourse b{display:flex;align-items:center;gap:.4em;font:600 clamp(1.15rem,1.75vw,1.42rem)/1.25 Fredoka,system-ui,sans-serif;white-space:nowrap}
 .bourse b::before{content:"";width:.5em;height:.5em;border-radius:50%;border:2px solid var(--ink);flex:none}
 .bourse.on b::before{background:var(--ok);border-color:#fff}
 .bourse i{font-weight:700;font-size:1.12rem;white-space:nowrap}
 .bourse:hover i{text-decoration:underline;text-underline-offset:3px}
 .bourse .court{display:none}
-.bourse .var{color:var(--ink)}
-.bourse .var i{font-size:.72em;margin-right:.25em;vertical-align:.12em}
-.bourse .hausse i{color:var(--ok)}
-.bourse .baisse i{color:#C4201B}
 .lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .socials{display:flex;justify-content:center;gap:10px;margin-top:12px}
 .socials a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;transition:transform .15s}
@@ -147,17 +152,29 @@ h3{font-size:1.12rem}
 /* Fil d'actu */
 .actu{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:24px;align-items:start}
 .fil{position:relative;padding-top:22px}
+.fil-tete{display:flow-root}
+/* Les rubriques : un bouton a droite de la devise, sa liste dessous */
+.tri{position:relative;float:right;margin:10px 0 0 10px}
+.tri button{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 1.02rem/1.2 Fredoka,system-ui,sans-serif}
+.tri button:hover{background:var(--violet-d)}
+.tri button::after{content:"";width:.5em;height:.5em;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-.14em) rotate(45deg);transition:transform .15s}
+.tri button[aria-expanded="true"]::after{transform:translateY(.12em) rotate(225deg)}
+.tri ul{position:absolute;top:calc(100% + 8px);right:0;z-index:6;width:max-content;max-width:calc(100vw - 40px);margin:0;padding:8px;list-style:none;background:#fff;border-radius:16px;box-shadow:0 14px 36px rgba(42,15,51,.32)}
+.tri a{display:flex;align-items:center;min-height:44px;padding:6px 14px 6px 10px;border-radius:var(--r-s);font-weight:700;line-height:1.3;color:var(--ink);text-decoration:none}
+.tri .emo{flex:none;width:1.4em;margin-right:.5em;text-align:center}
+.tri a:hover{background:var(--paper-2)}
+.tri a[aria-current]{background:var(--ink);color:#fff}
 .perche{display:none;position:absolute;right:26px;bottom:calc(100% - 7px);width:78px;pointer-events:none}
 
 .devise{margin-top:8px;font:500 1.08rem/1.45 Fredoka,system-ui,sans-serif;color:var(--violet-d)}
 .devise span span{display:inline-block}
+.devise span span:last-child{display:block}
 .devise b{font-weight:600}
 .etat{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;color:var(--ink-2);margin-top:6px;min-height:1.6em}
 .etat i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
 .etat.off i{background:var(--alert)}
 @media (prefers-reduced-motion:no-preference){.etat:not(.off) i{animation:bat 2s infinite}}
 @keyframes bat{0%{box-shadow:0 0 0 0 rgba(27,122,75,.5)}70%,100%{box-shadow:0 0 0 9px rgba(27,122,75,0)}}
-.puces{display:none}
 .jour{font:600 1rem/1.3 Fredoka,system-ui,sans-serif;margin:28px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
 .jour::first-letter{text-transform:uppercase}
 .actus{list-style:none;margin:0;padding:0}
@@ -193,7 +210,6 @@ h3{font-size:1.12rem}
 .rail .franc p{margin-bottom:14px}
 
 /* Jeux */
-.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 .puce{border:0;border-radius:999px;min-height:44px;padding:8px 18px;font-weight:800;background:rgba(255,255,255,.5);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
 .puce:hover{background:rgba(255,255,255,.8)}
 .puce[aria-pressed="true"],.puce[aria-current]{background:var(--ink);color:#fff}
@@ -202,6 +218,18 @@ h3{font-size:1.12rem}
 .grille a:hover{transform:translateY(-4px);box-shadow:0 14px 26px rgba(42,15,51,.26)}
 .grille img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--ink)}
 .grille span.n{display:block;font:400 1.5rem/1.1 Bangers,Impact,sans-serif;letter-spacing:.02em;padding:12px 14px 0}
+.vedettes{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:dense;margin-top:20px}
+.vedettes li{grid-column:span 2}
+.vedettes .j-fight{grid-column:span 4}
+.vedettes a{display:flex;flex-direction:column;height:100%}
+.vedettes img{flex:1 0 auto;height:0;min-height:300px;aspect-ratio:auto}
+.grille.vedettes span.n{font-size:1.85rem}
+.vedettes .j-tamagotchi img{object-position:50% 84%}
+.vedettes .j-eggclicker img{object-position:50% 36%}
+.vedettes .j-ormuz img{object-position:50% 72%}
+.vedettes .j-blast img{object-position:50% 38%}
+.vedettes .j-fight img{object-position:50% 12%}
+.suite{margin:32px 0 14px}
 .grille span.g{display:block;padding:0 14px 13px;font-size:.92rem;font-weight:700;color:var(--ink-2)}
 .tete-jeux{color:var(--ink)}
 .tete-jeux .lead{margin-top:8px}
@@ -312,22 +340,24 @@ body:has(.portrait){overflow-x:hidden}   /* ses ailes ouvertes n'elargissent pas
 .pied a{color:#fff}
 .pied p + p{margin-top:8px}
 
+/* Deux lignes, pour ne pas toucher le titre */
+@media (max-width:1200px){.tendance .sep{display:none}.tendance .sep + .nb{display:block}}
 @media (max-width:1120px){
   .bourse{top:62px;right:20px}
-  .bourse b{font-size:1.25rem}
+  .bourse b{font-size:1.15rem}
   .bourse i{font-size:1rem}
   .bourse .long{display:none}
   .bourse .court{display:inline}
 }
 @media (max-width:1120px){.actu{grid-template-columns:minmax(0,1fr)}.rail{display:none}}
-@media (max-width:360px){.bourse b{font-size:1.05rem!important}}
+@media (max-width:360px){.bourse b{font-size:1.02rem!important}}
 @media (max-width:860px){
   .coq{width:60px;bottom:-12px}
   .coq.poule{width:57px;bottom:-9px}
   .coq.chantal{width:74px;bottom:-18px}
   .coq.poussin{width:35px;bottom:-4px}
   .shell{display:block;padding:0 14px 40px}
-  .side,.horloge{display:none}
+  .side,.coin{display:none}
   /* Telephone : le titre, les reseaux, puis le wallet et les drapeaux sur une meme ligne */
   .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:16px 16px 12px}
   .brand,.socials{grid-column:1/-1}
@@ -338,14 +368,16 @@ body:has(.portrait){overflow-x:hidden}   /* ses ailes ouvertes n'elargissent pas
   .lang{order:4;margin-right:-7px}
   .panel{padding:20px 18px}
   .perche{width:62px;right:14px}
-  .puces{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 0;padding:2px 18px 8px;scrollbar-width:none}
-  .puces::-webkit-scrollbar{display:none}
-  .puces .puce{background:var(--paper-2);flex:none}
-  .puces .puce[aria-current]{background:var(--ink)}
+  .tri{margin:8px 0 0 6px}
+  .tri button{padding:8px 14px;gap:7px;font-size:.98rem}
   .actus li{display:block}
   .actus time{float:left;margin-right:10px;font-size:.92rem;line-height:1.6}
   .actus h3{clear:left}
   .grille{grid-template-columns:1fr 1fr;gap:12px}
+  .vedettes li{grid-column:auto}
+  .vedettes .j-fight{grid-column:1/-1}
+  .vedettes img{min-height:200px}
+  .grille.vedettes span.n{font-size:1.5rem}
   .jeu{grid-template-columns:minmax(0,1fr)}
   .scene{aspect-ratio:4/5;max-height:64vh}
   #onglet{display:none}
@@ -363,4 +395,5 @@ body:has(.portrait){overflow-x:hidden}   /* ses ailes ouvertes n'elargissent pas
   table.repli tr:last-child{border-bottom:0}
   table.repli th,table.repli td{display:block;border:0;padding:1px 0}
 }
-@media (prefers-reduced-motion:reduce){.perche{display:block}.fil-tete{padding-right:110px}*{transition:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){.perche{display:block}*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:345px){.tri{float:none;margin:12px 0 4px}.tri button{width:100%;justify-content:center}}

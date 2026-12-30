@@ -143,7 +143,8 @@ function dire() {
   const e = $('etat'); e.classList.toggle('off', fil.panne)
   const h = fil.maj ? heure(new Date(fil.maj)) : ''
   e.lastElementChild.innerHTML = fil.panne ? t('Hors ligne : dernières actus gardées en mémoire', 'Offline: showing the last saved news')
-    : h ? t(`En direct, mis à jour à ${h}`, `Live, updated at ${h}`) : t('Connexion au fil…', 'Connecting to the feed…')
+    : h ? fil.rubrique === 'tout' ? t(`En direct, mis à jour à ${h}`, `Live, updated at ${h}`) : t(`Mis à jour à ${h}`, `Updated at ${h}`)   // plus court a cote du bouton
+     : t('Connexion au fil…', 'Connecting to the feed…')
   $('neuf').hidden = !fil.attente.length
   const n = fil.attente.length
   $('neuf').firstElementChild.innerHTML = t(n > 1 ? `${n} nouvelles actus` : '1 nouvelle actu', n > 1 ? `${n} new stories` : '1 new story')
@@ -179,13 +180,24 @@ function lireAdresse() {
   afficher()
 }
 
+// Les rubriques, dans une liste qui s'ouvre sous son bouton.
+function menuRubriques() {
+  const bouton = $('tri'), liste = $('tri-liste'), ouvrir = (oui) => { liste.hidden = !oui; bouton.setAttribute('aria-expanded', oui) }
+  liste.innerHTML = `<li><a class="rub-tout" href="#tout"><span class="emo" aria-hidden="true">🗞️</span>${t('Toutes les actus', 'All the news')}</a></li>` + Object.entries(RUBRIQUES).map(([id, r]) => `<li><a class="rub-${id}" href="#${id}">${nomRubrique(r)}</a></li>`).join('')
+  bouton.addEventListener('click', () => ouvrir(liste.hidden))
+  liste.addEventListener('click', (e) => { if (e.target.closest('a')) { ouvrir(false); bouton.focus({ preventScroll: true }) } })
+  document.addEventListener('click', (e) => { if (!e.target.closest('.tri')) ouvrir(false) })
+  bouton.parentElement.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) ouvrir(false) })
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !liste.hidden) { ouvrir(false); bouton.focus() } })
+}
+
 function demarrerActu() {
-  $('puces').innerHTML = `<a class="puce rub-tout" href="#tout">${t('Tout', 'All')}</a>` + Object.entries(RUBRIQUES).map(([id, r]) => `<a class="puce rub-${id}" href="#${id}">${nomRubrique(r)}</a>`).join('')
+  menuRubriques()
   // Trois jeux differents chaque jour.
   const n = Math.floor(Date.now() / 86400000)
   $('rail-jeux').innerHTML = [0, 1, 2].map((i) => JEUX[(n * 3 + i) % JEUX.length]).map((j) =>
     `<a class="mini" href="jeu.html?j=${j.slug}"><img src="img/jeux/${j.slug}.webp" alt="" width="58" height="72"><span><b>${t(j.fr.nom, j.en.nom)}</b><span class="small muted">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></span></a>`).join('')
-  addEventListener('hashchange', () => { lireAdresse(); document.querySelector('.puces [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }) })
+  addEventListener('hashchange', lireAdresse)
   document.addEventListener('langue', afficher)
   $('lien-hot').href = $('affiche-groupe').href = CONFIG.groupePrive; $('lien-membre').href = CONFIG.groupeMembre
   $('affiche-entree').addEventListener('click', ouvrirHot)

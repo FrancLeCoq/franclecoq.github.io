@@ -15,9 +15,9 @@
 <link rel="icon" href="img/icone.png" type="image/png">
 <link rel="apple-touch-icon" href="img/icone.png">
 <link rel="preload" href="fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=9">
+<link rel="stylesheet" href="css/site.css?v=10">
 <script src="js/config.js?v=2"></script>
-<script src="js/site.js?v=9"></script>
+<script src="js/site.js?v=10"></script>
 </head>
 <body>
 <main id="contenu">
@@ -27,10 +27,13 @@
     <div class="neuf" id="neuf" hidden><button type="button" class="btn"></button></div>
     <div class="fil-tete">
       <h1 class="titre" id="titre-fil"><span lang="fr">Fil d’actu en continu</span><span lang="en">Nonstop news feed</span></h1>
+      <nav class="tri" data-label-fr="Rubriques" data-label-en="Sections">
+        <button type="button" id="tri" aria-expanded="false" aria-controls="tri-liste"><span lang="fr">Rubriques</span><span lang="en">Sections</span></button>
+        <ul id="tri-liste" hidden></ul>
+      </nav>
       <p class="devise" id="devise"><span lang="fr"><span>L’actualité décryptée.</span> <span>Le superflu supprimé.</span> <span>L’essentiel en <b>280</b> caractères.</span></span><span lang="en"><span>News, decoded.</span> <span>Fluff, removed.</span> <span>The essentials in <b>280</b> characters.</span></span></p>
       <p class="etat" id="etat" role="status"><i></i><span></span></p>
     </div>
-    <nav class="puces" id="puces" data-label-fr="Rubriques" data-label-en="Sections"></nav>
     <div id="avis-hot" class="stack vide" hidden>
       <button type="button" class="affiche" id="affiche-entree" data-label-fr="J’ai 18 ans ou plus, entrer" data-label-en="I am 18 or older, enter"><img src="img/affiche-entree.webp" alt="" width="912" height="514" loading="lazy"></button>
       <h2><span lang="fr">Une rubrique réservée aux adultes</span><span lang="en">A section for adults only</span></h2>
@@ -71,8 +74,8 @@
   </aside>
 </div>
 </main>
-<script src="js/jeux.js"></script>
-<script src="js/actu.js?v=3"></script>
+<script src="js/jeux.js?v=2"></script>
+<script src="js/actu.js?v=4"></script>
 <script>monterPage('actu'); document.getElementById('lien-suite').href = CONFIG.reseaux.telegram; demarrerActu()</script>
 <noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript. <a href="https://t.me/LeCoqFrancis">Telegram</a></p></noscript>
 </body>

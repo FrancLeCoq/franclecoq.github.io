@@ -143,6 +143,11 @@ const variation = (c) => {
   const [veille] = points.filter(([s]) => s <= fin[0] - 86400 + 1800).slice(-1)
   return veille && veille[0] >= fin[0] - 30 * 3600 ? (c.price / veille[1] - 1) * 100 : null
 }
+// « ▲ 0,79 % », le triangle en couleur ; avec signe : « ▲ +0,79 % ».
+const pourCent = (pct, signe) => {
+  const sens = Math.abs(pct) < .005 ? '' : pct > 0 ? 'hausse' : 'baisse'
+  return `<span class="var ${sens}">${sens ? `<i aria-hidden="true">${pct > 0 ? '▲' : '▼'}</i>` : ''}${nombre(signe ? pct : Math.abs(pct), { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: signe ? 'exceptZero' : 'never' })}${dit('\u00a0%', '%')}</span>`
+}
 
 /* ---------- En-tete, menu, pied ---------- */
 const DRAPEAUX = {
@@ -175,7 +180,10 @@ function monterPage(page) {
       <button type="button" data-l="fr" aria-label="Français">${DRAPEAUX.fr}</button>
       <button type="button" data-l="en" aria-label="English">${DRAPEAUX.en}</button>
     </div>
-    <div class="horloge" aria-hidden="true"><span></span><span></span><i>:</i><span></span><span></span><i>:</i><span></span><span></span></div>
+    <div class="coin">
+      <div class="horloge" aria-hidden="true"><span></span><span></span><i>:</i><span></span><span></span><i>:</i><span></span><span></span></div>
+      <a class="tendance" href="franc.html#cours" hidden></a>
+    </div>
     <a class="brand" href="index.html" lang="">Le Coq Français</a>
     <a class="bourse" href="wallet.html"></a>
     <div class="socials">${reseaux}</div>
@@ -187,8 +195,7 @@ function monterPage(page) {
   shell.className = 'shell'
   contenu.replaceWith(shell)
   shell.innerHTML = `<nav class="side" data-label-fr="Menu principal" data-label-en="Main menu">
-    ${lien('index.html#tout', t('Fil d’actu en continu', 'Nonstop news feed'), false, 'lv1 rub-tout')}
-    <ul>${Object.entries(RUBRIQUES).map(([id, r]) => `<li>${lien('index.html#' + id, nomRubrique(r), false, 'rub-' + id)}</li>`).join('')}</ul>
+    ${lien('index.html#tout', t('Fil d’actu en continu', 'Nonstop news feed'), page === 'actu', 'lv1')}
     ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux', 'lv1')}
     ${lien('franc.html', '$FRANC', page === 'franc', 'lv1')}
     <ul><li>${lien('wallet.html', '<span class="etat-wallet"></span>', page === 'wallet')}</li></ul>
@@ -227,10 +234,22 @@ function monterPage(page) {
     if (!coursDemande) ecrire('&nbsp;')
     const cours = (await lireCours())?.[e.chaine], prix = cours?.price, pct = variation(cours)
     // A cote de la valeur : le cours de la blockchain du wallet, depuis 24 h.
-    const sens = pct === null || Math.abs(pct) < .005 ? '' : pct > 0 ? 'hausse' : 'baisse'
-    const depuis = pct === null ? '' : ` <span class="var ${sens}" title="${dit('Cours du $FRANC sur 24 h', '$FRANC price over 24 h')}">(${sens ? `<i aria-hidden="true">${pct > 0 ? '▲' : '▼'}</i>` : ''}${nombre(pct, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' })}${dit('\u00a0%', '%')})</span>`
+    const depuis = pct === null ? '' : ` <span title="${dit('Cours du $FRANC sur 24 h', '$FRANC price over 24 h')}">(${pourCent(pct, true)})</span>`
     if (portefeuille.etat()?.adresse === e.adresse) ecrire(prix || !solde ? '~' + echapper(dollars(solde * (prix || 0))) + depuis : '&nbsp;')
   }
+  // Sous l'heure, sur grand ecran seulement : le $FRANC depuis 24 h, sur chaque blockchain dont on a le releve de la veille.
+  const ecran = matchMedia('(min-width:861px)')
+  const direTendance = async () => {
+    if (!ecran.matches) return
+    const a = document.querySelector('.tendance'), cours = await lireCours()
+    const lus = [['solana', 'SOL'], ['ton', 'TON']].map(([c, nom]) => [nom, variation(cours?.[c])]).filter(([, pct]) => pct !== null)
+    a.hidden = !lus.length
+    a.title = dit('Cours du $FRANC sur 24 h', '$FRANC price over 24 h')
+    a.innerHTML = '<b>$FRANC</b> ' + lus.map(([nom, pct]) => `<span class="nb">${nom} ${pourCent(pct)}</span>`).join('<span class="sep"> / </span>')
+    a.setAttribute('aria-label', a.title + dit(' : ', ': ') + lus.map(([nom, pct]) => nom + ' ' + nombre(pct, { maximumFractionDigits: 2, signDisplay: 'exceptZero' }) + ' %').join(', '))
+  }
+  document.addEventListener('langue', direTendance); ecran.addEventListener('change', direTendance)
+  direTendance()
   for (const quand of ['portefeuille', 'langue']) document.addEventListener(quand, direBourse)
   document.addEventListener('portefeuille', direWallet)
   direWallet()
@@ -238,6 +257,6 @@ function monterPage(page) {
   appliquerLangue()
   portefeuille.entretenir()
   // Francis arrive une fois la page prete, pour ne rien ralentir.
-  const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=7').then(() => f('js/coq.js?v=8')).then(() => Coq.demarrer()).catch(() => {}) }
+  const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=7').then(() => f('js/coq.js?v=9')).then(() => Coq.demarrer()).catch(() => {}) }
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (document.readyState === 'complete' ? venir() : addEventListener('load', venir))
 }
