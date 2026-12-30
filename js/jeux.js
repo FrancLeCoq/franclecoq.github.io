@@ -813,7 +813,7 @@ const JEUX = [
   }
  }
 ]
-// En grand, dans cet ordre, en haut de la page Jeux ; les autres suivent.
+// Les premiers de la liste, dans cet ordre ; Tamagotchi y prend deux places.
 const VEDETTES = ['tamagotchi', 'eggclicker', 'ormuz', 'fight', 'blast']
 const rang = (j) => (VEDETTES.indexOf(j.slug) + 1) || VEDETTES.length + 1
 JEUX.sort((a, b) => rang(a) - rang(b))

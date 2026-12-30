@@ -125,6 +125,9 @@ const portefeuille = {
 // { solana: { price, at, live, points: [[secondes, prix], ...] }, ton: ... }, ou null si le service ne repond pas.
 let coursDemande
 const lireCours = () => coursDemande ||= fetch(CONFIG.api + '/franc-cours').then((r) => r.ok ? r.json() : null).then((d) => d?.ok ? d.chains : null).catch(() => null).then((c) => { if (!c) coursDemande = null; return c })
+// { sol: { usd, pct }, gram: { usd, pct } } : le SOL et le GRAM eux-memes, variation sur 24 h.
+let marcheDemande
+const lireMarche = () => marcheDemande ||= fetch(CONFIG.api + '/franc-cours?coins=1').then((r) => r.ok ? r.json() : null).catch(() => null)
 const nombre = (n, options) => n.toLocaleString(dit('fr-FR', 'en-GB'), options)
 const dollars = (n) => {
   const petit = n > 0 && n < .01, v = nombre(petit ? .01 : n, n >= 100 || n === 0 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -169,6 +172,7 @@ function battreHeure(cases) {
 }
 
 function monterPage(page) {
+  const jeuOuvert = page === 'jeux' ? new URLSearchParams(location.search).get('j') : ''
   const lien = (href, texte, actif, classe = '') => `<a href="${href}" class="${classe}"${actif ? ' aria-current="page"' : ''}>${texte}</a>`
   const reseaux = Object.entries(CONFIG.reseaux).filter(([, url]) => /^https:\/\//.test(url)).map(([nom, url]) =>
     `<a href="${echapper(url)}" target="_blank" rel="noopener" aria-label="${NOMS_RESEAUX[nom]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONES[nom]}"/></svg></a>`).join('')
@@ -182,7 +186,7 @@ function monterPage(page) {
     </div>
     <div class="coin">
       <div class="horloge" aria-hidden="true"><span></span><span></span><i>:</i><span></span><span></span><i>:</i><span></span><span></span></div>
-      <a class="tendance" href="franc.html#cours" hidden></a>
+      <p class="tendance" hidden></p>
     </div>
     <a class="brand" href="index.html" lang="">Le Coq Français</a>
     <a class="bourse" href="wallet.html"></a>
@@ -196,7 +200,8 @@ function monterPage(page) {
   contenu.replaceWith(shell)
   shell.innerHTML = `<nav class="side" data-label-fr="Menu principal" data-label-en="Main menu">
     ${lien('index.html#tout', t('Fil d’actu en continu', 'Nonstop news feed'), page === 'actu', 'lv1')}
-    ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux', 'lv1')}
+    ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux' && !jeuOuvert, 'lv1')}
+    ${page === 'jeux' ? `<ul class="jeux">${JEUX.map((j) => `<li>${lien('jeu.html?j=' + j.slug, t(echapper(j.fr.nom), echapper(j.en.nom)), j.slug === jeuOuvert)}</li>`).join('')}</ul>` : ''}
     ${lien('franc.html', '$FRANC', page === 'franc', 'lv1')}
     <ul><li>${lien('wallet.html', '<span class="etat-wallet"></span>', page === 'wallet')}</li></ul>
     ${lien('nous.html', t('Qui sommes-nous ?', 'About us'), page === 'nous', 'lv1')}
@@ -237,19 +242,18 @@ function monterPage(page) {
     const depuis = pct === null ? '' : ` <span title="${dit('Cours du $FRANC sur 24 h', '$FRANC price over 24 h')}">(${pourCent(pct, true)})</span>`
     if (portefeuille.etat()?.adresse === e.adresse) ecrire(prix || !solde ? '~' + echapper(dollars(solde * (prix || 0))) + depuis : '&nbsp;')
   }
-  // Sous l'heure, sur grand ecran seulement : le $FRANC depuis 24 h, sur chaque blockchain dont on a le releve de la veille.
+  // Sous l'heure, sur grand ecran seulement : le SOL et le GRAM, les monnaies des deux blockchains, depuis 24 h.
   const ecran = matchMedia('(min-width:861px)')
   const direTendance = async () => {
     if (!ecran.matches) return
-    const a = document.querySelector('.tendance'), cours = await lireCours()
-    const lus = [['solana', 'SOL'], ['ton', 'TON']].map(([c, nom]) => [nom, variation(cours?.[c])]).filter(([, pct]) => pct !== null)
-    a.hidden = !lus.length
-    a.title = dit('Cours du $FRANC sur 24 h', '$FRANC price over 24 h')
-    a.innerHTML = '<b>$FRANC</b> ' + lus.map(([nom, pct]) => `<span class="nb">${nom} ${pourCent(pct)}</span>`).join('<span class="sep"> / </span>')
-    a.setAttribute('aria-label', a.title + dit(' : ', ': ') + lus.map(([nom, pct]) => nom + ' ' + nombre(pct, { maximumFractionDigits: 2, signDisplay: 'exceptZero' }) + ' %').join(', '))
+    const p = document.querySelector('.tendance'), marche = await lireMarche()
+    const lus = [['sol', '$SOL'], ['gram', '$GRAM']].filter(([c]) => marche?.[c]).map(([c, nom]) => [nom, marche[c]])
+    p.hidden = !lus.length
+    p.title = dit('Sur 24 h : ', 'Over 24 h: ') + lus.map(([nom, c]) => nom + ' ' + dollars(c.usd)).join(', ')
+    p.innerHTML = lus.map(([nom, c]) => `<span class="nb">${nom} ${pourCent(c.pct)}</span>`).join('<span class="sep"> / </span>')
   }
   document.addEventListener('langue', direTendance); ecran.addEventListener('change', direTendance)
-  direTendance()
+  direTendance(); setInterval(() => { if (!document.hidden) { marcheDemande = null; direTendance() } }, 600000)
   for (const quand of ['portefeuille', 'langue']) document.addEventListener(quand, direBourse)
   document.addEventListener('portefeuille', direWallet)
   direWallet()

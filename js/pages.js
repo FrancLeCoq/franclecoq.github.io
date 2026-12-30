@@ -6,10 +6,7 @@ const nomJeu = (j) => t(echapper(j.fr.nom), echapper(j.en.nom))
 
 /* ---------- Grille des jeux ---------- */
 function demarrerJeux() {
-  const carte = (j, image) => `<li class="j-${j.slug}"><a href="jeu.html?j=${j.slug}">${image}<span class="n">${nomJeu(j)}</span><span class="g">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></a></li>`
-  const vedette = (j) => VEDETTES.includes(j.slug)
-  document.getElementById('vedettes').innerHTML = JEUX.filter(vedette).map((j) => carte(j, `<img src="img/jeux/${j.slug}-xl.webp" alt="" width="${j.paysage ? 1100 : 620}" height="${j.paysage ? 619 : 1144}">`)).join('')
-  document.getElementById('grille').innerHTML = JEUX.filter((j) => !vedette(j)).map((j) => carte(j, vignette(j))).join('')
+  document.getElementById('grille').innerHTML = JEUX.map((j, i) => `<li class="j-${j.slug}"><a href="jeu.html?j=${j.slug}"><img src="img/jeux/${j.slug}-xl.webp" alt="" width="${j.paysage ? 1100 : 620}" height="${j.paysage ? 619 : 1144}"${i > 4 ? ' loading="lazy"' : ''}><span class="n">${nomJeu(j)}</span><span class="g">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></a></li>`).join('')
 }
 
 /* ---------- Un jeu ---------- */

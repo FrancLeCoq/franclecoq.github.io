@@ -32,10 +32,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .horloge{display:flex;align-items:baseline;font:400 clamp(2.4rem,4.3vw,3.3rem)/1 Bangers,Impact,sans-serif;color:var(--ink)}
 .horloge span{width:.56em;text-align:center}
 .horloge i{width:.3em;text-align:center;font-style:normal}
-/* Le $FRANC depuis 24 h, sous l'heure */
+/* Le SOL et le GRAM depuis 24 h, sous l'heure */
 .tendance{margin-top:7px;text-align:left;font-size:1rem;font-weight:700;line-height:1.25;color:var(--ink);text-decoration:none}
-.tendance:hover{text-decoration:underline;text-underline-offset:3px}
-.tendance b{font-weight:800}
 .var i,.bourse .var i{font-style:normal;font-size:.72em;margin-right:.3em;vertical-align:.12em}
 .hausse i{color:var(--ok)}
 .baisse i{color:#C4201B}
@@ -111,12 +109,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* Gabarit */
 .shell{display:grid;grid-template-columns:238px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;padding:0 24px 72px;align-items:start}
-.side{position:sticky;top:20px;padding-top:6px}
+.side{position:sticky;top:20px;padding-top:6px;max-height:calc(100vh - 30px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(42,15,51,.35) transparent}
 .side a{display:block;text-decoration:none;color:var(--ink);border-radius:var(--r-s);padding:8px 12px}
 .side a:hover{background:rgba(255,255,255,.32)}
 .side .lv1{font:600 1.12rem/1.3 Fredoka,system-ui,sans-serif;margin-top:6px}
 .side ul{list-style:none;margin:0 0 6px;padding:0 0 0 14px}
 .side ul a{display:flex;gap:9px;text-wrap:balance;padding:6px 10px;font-weight:700;line-height:1.35}
+.side .jeux a{padding:4px 10px;font-size:.96rem}
 .side .emo{flex:none;width:1.4em;margin:0;text-align:center}
 .nb{white-space:nowrap}
 .emo{margin-right:.4em;white-space:nowrap}
@@ -213,23 +212,12 @@ h3{font-size:1.12rem}
 .puce{border:0;border-radius:999px;min-height:44px;padding:8px 18px;font-weight:800;background:rgba(255,255,255,.5);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
 .puce:hover{background:rgba(255,255,255,.8)}
 .puce[aria-pressed="true"],.puce[aria-current]{background:var(--ink);color:#fff}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:20px 0 0;padding:0}
+.grille .j-tamagotchi{grid-column:span 2}
 .grille a{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border-radius:var(--r);overflow:hidden;transition:transform .16s,box-shadow .16s}
 .grille a:hover{transform:translateY(-4px);box-shadow:0 14px 26px rgba(42,15,51,.26)}
-.grille img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--ink)}
-.grille span.n{display:block;font:400 1.5rem/1.1 Bangers,Impact,sans-serif;letter-spacing:.02em;padding:12px 14px 0}
-.vedettes{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:dense;margin-top:20px}
-.vedettes li{grid-column:span 2}
-.vedettes .j-fight{grid-column:span 4}
-.vedettes a{display:flex;flex-direction:column;height:100%}
-.vedettes img{flex:1 0 auto;height:0;min-height:300px;aspect-ratio:auto}
-.grille.vedettes span.n{font-size:1.85rem}
-.vedettes .j-tamagotchi img{object-position:50% 84%}
-.vedettes .j-eggclicker img{object-position:50% 36%}
-.vedettes .j-ormuz img{object-position:50% 72%}
-.vedettes .j-blast img{object-position:50% 38%}
-.vedettes .j-fight img{object-position:50% 12%}
-.suite{margin:32px 0 14px}
+.grille img{width:100%;height:300px;object-fit:cover;background:var(--ink)}
+.grille span.n{display:block;font:400 1.7rem/1.1 Bangers,Impact,sans-serif;letter-spacing:.02em;padding:12px 14px 0}
 .grille span.g{display:block;padding:0 14px 13px;font-size:.92rem;font-weight:700;color:var(--ink-2)}
 .tete-jeux{color:var(--ink)}
 .tete-jeux .lead{margin-top:8px}
@@ -295,6 +283,7 @@ th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--lin
 thead th{font:600 1rem/1.3 Fredoka,system-ui,sans-serif;border-bottom:2px solid var(--ink)}
 tbody th{font-weight:800;white-space:nowrap}
 tbody tr:last-child > *{border-bottom:0}
+.garde{margin:8px 0 4px;max-width:66ch}
 .note{border-radius:var(--r-s);background:var(--paper-2);padding:15px 18px}
 .statut{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center}
 .statut img{width:64px}
@@ -374,10 +363,8 @@ body:has(.portrait){overflow-x:hidden}   /* ses ailes ouvertes n'elargissent pas
   .actus time{float:left;margin-right:10px;font-size:.92rem;line-height:1.6}
   .actus h3{clear:left}
   .grille{grid-template-columns:1fr 1fr;gap:12px}
-  .vedettes li{grid-column:auto}
-  .vedettes .j-fight{grid-column:1/-1}
-  .vedettes img{min-height:200px}
-  .grille.vedettes span.n{font-size:1.5rem}
+  .grille img{height:200px}
+  .grille span.n{font-size:1.45rem}
   .jeu{grid-template-columns:minmax(0,1fr)}
   .scene{aspect-ratio:4/5;max-height:64vh}
   #onglet{display:none}
