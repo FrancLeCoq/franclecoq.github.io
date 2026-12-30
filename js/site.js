@@ -130,6 +130,19 @@ const dollars = (n) => {
   const petit = n > 0 && n < .01, v = nombre(petit ? .01 : n, n >= 100 || n === 0 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   return (petit ? '< ' : '') + dit(v + '\u00a0$', '$' + v)
 }
+// Market cap : « 1,95 k$ », « 474 $ ».
+const capital = (n) => {
+  if (n < 1000) return dollars(n)
+  const [part, lettre] = n < 1e6 ? [1e3, 'k'] : [1e6, 'M'], v = nombre(n / part, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  return dit(v + '\u00a0' + lettre + '$', '$' + v + lettre.toUpperCase())
+}
+// Variation du cours sur 24 h, en %. null : cours pas en direct, ou aucun releve de la veille.
+const variation = (c) => {
+  const points = c?.points || [], [fin] = points.slice(-1)
+  if (!c?.live || !fin) return null
+  const [veille] = points.filter(([s]) => s <= fin[0] - 86400 + 1800).slice(-1)
+  return veille && veille[0] >= fin[0] - 30 * 3600 ? (c.price / veille[1] - 1) * 100 : null
+}
 
 /* ---------- En-tete, menu, pied ---------- */
 const DRAPEAUX = {
@@ -174,7 +187,7 @@ function monterPage(page) {
   shell.className = 'shell'
   contenu.replaceWith(shell)
   shell.innerHTML = `<nav class="side" data-label-fr="Menu principal" data-label-en="Main menu">
-    ${lien('index.html#tout', t('Fil d’actu en direct', 'Live news feed'), false, 'lv1 rub-tout')}
+    ${lien('index.html#tout', t('Fil d’actu en continu', 'Nonstop news feed'), false, 'lv1 rub-tout')}
     <ul>${Object.entries(RUBRIQUES).map(([id, r]) => `<li>${lien('index.html#' + id, nomRubrique(r), false, 'rub-' + id)}</li>`).join('')}</ul>
     ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux', 'lv1')}
     ${lien('franc.html', '$FRANC', page === 'franc', 'lv1')}
@@ -212,8 +225,11 @@ function monterPage(page) {
     const solde = Number(e.solde) || 0, entier = nombre(solde, { maximumFractionDigits: solde < 100 ? 2 : 0 }).replace(/\u202f/g, '\u00a0')
     const ecrire = (valeur) => { b.innerHTML = `<span class="lu">${t('Wallet connecté', 'Wallet connected')}</span><b><span class="long">${entier}</span><span class="court">${solde < 1e5 ? entier : nombre(solde, { notation: 'compact', maximumFractionDigits: 1 })}</span> $FRANC</b><i>${valeur}</i>` }
     if (!coursDemande) ecrire('&nbsp;')
-    const prix = (await lireCours())?.[e.chaine]?.price
-    if (portefeuille.etat()?.adresse === e.adresse) ecrire(prix || !solde ? '~' + echapper(dollars(solde * (prix || 0))) : '&nbsp;')
+    const cours = (await lireCours())?.[e.chaine], prix = cours?.price, pct = variation(cours)
+    // A cote de la valeur : le cours de la blockchain du wallet, depuis 24 h.
+    const sens = pct === null || Math.abs(pct) < .005 ? '' : pct > 0 ? 'hausse' : 'baisse'
+    const depuis = pct === null ? '' : ` <span class="var ${sens}" title="${dit('Cours du $FRANC sur 24 h', '$FRANC price over 24 h')}">(${sens ? `<i aria-hidden="true">${pct > 0 ? '▲' : '▼'}</i>` : ''}${nombre(pct, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' })}${dit('\u00a0%', '%')})</span>`
+    if (portefeuille.etat()?.adresse === e.adresse) ecrire(prix || !solde ? '~' + echapper(dollars(solde * (prix || 0))) + depuis : '&nbsp;')
   }
   for (const quand of ['portefeuille', 'langue']) document.addEventListener(quand, direBourse)
   document.addEventListener('portefeuille', direWallet)

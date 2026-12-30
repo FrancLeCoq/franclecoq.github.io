@@ -39,6 +39,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bourse i{font-weight:700;font-size:1.12rem;white-space:nowrap}
 .bourse:hover i{text-decoration:underline;text-underline-offset:3px}
 .bourse .court{display:none}
+.bourse .var{color:var(--ink)}
+.bourse .var i{font-size:.72em;margin-right:.25em;vertical-align:.12em}
+.bourse .hausse i{color:var(--ok)}
+.bourse .baisse i{color:#C4201B}
 .lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .socials{display:flex;justify-content:center;gap:10px;margin-top:12px}
 .socials a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;transition:transform .15s}
@@ -145,6 +149,9 @@ h3{font-size:1.12rem}
 .fil{position:relative;padding-top:22px}
 .perche{display:none;position:absolute;right:26px;bottom:calc(100% - 7px);width:78px;pointer-events:none}
 
+.devise{margin-top:8px;font:500 1.08rem/1.45 Fredoka,system-ui,sans-serif;color:var(--violet-d)}
+.devise span span{display:inline-block}
+.devise b{font-weight:600}
 .etat{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;color:var(--ink-2);margin-top:6px;min-height:1.6em}
 .etat i{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
 .etat.off i{background:var(--alert)}

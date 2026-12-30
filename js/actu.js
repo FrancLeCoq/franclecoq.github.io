@@ -115,8 +115,9 @@ function afficher() {
   const r = fil.rubrique, zone = $('fil'), chaud = r === 'hot'
   const choisis = chaud ? (hot.ok && hot.items) || [] : fil.items.filter((i) => RUBRIQUES[i.rubrique] && i.rubrique !== 'hot' && recent(i) && (r === 'tout' || i.rubrique === r))
   document.querySelectorAll('[class*="rub-"]').forEach((a) => { a.classList.contains('rub-' + r) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') })
-  $('titre-fil').innerHTML = r === 'tout' ? t('Fil d’actu en direct', 'Live news feed') : nomRubrique(RUBRIQUES[r])
+  $('titre-fil').innerHTML = r === 'tout' ? t('Fil d’actu en continu', 'Nonstop news feed') : nomRubrique(RUBRIQUES[r])
   $('avis-hot').hidden = !chaud || hot.ok; $('entree-hot').hidden = !chaud || !hot.ok; $('etat').hidden = chaud
+  $('devise').hidden = r !== 'tout'
   zone.replaceChildren()
   let jour = '', liste
   for (const item of choisis.slice(0, fil.vus)) {
@@ -158,7 +159,9 @@ async function charger(suite) {
   try {
     const rep = await fetch(CONFIG.api + '/site-feed' + (dernier ? '?after=' + encodeURIComponent(dernier) : ''))
     if (!rep.ok) throw new Error(rep.status)
-    const recus = (await rep.json()).items
+    const { items: recus, chars } = await rep.json()
+    // La longueur des actus se regle dans le bot : la devise la suit.
+    if (chars) $('devise').querySelectorAll('b').forEach((b) => { b.textContent = chars })
     fil.panne = false; fil.essai = true; fil.maj = Date.now()
     if (!suite) { fil.items = []; fusionner(recus) }
     // Quelqu'un lit plus bas : on ne fait pas bouger la page sous ses yeux.
