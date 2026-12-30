@@ -1,0 +1,39 @@
+# Photos et videos du fil, gardees 72 h sur la branche « medias » (voir outils/medias.mjs).
+# La branche n'a jamais qu'un seul commit, remplace a chaque passage : ce qui est efface ne reste pas dans l'historique.
+name: Photos et vidéos du fil
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['outils/medias.mjs', '.github/workflows/medias.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: medias
+jobs:
+  copier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: outils
+      - name: Copier et faire le ménage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/medias" && cd "$RUNNER_TEMP/medias"
+          git init -q -b medias
+          git remote add origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          avant=rien
+          if git fetch -q --depth 1 origin medias; then git read-tree --reset -u FETCH_HEAD; avant=$(git rev-parse 'FETCH_HEAD^{tree}'); fi
+          node "$GITHUB_WORKSPACE/outils/medias.mjs" .
+          git add -A
+          if [ "$(git write-tree)" = "$avant" ]; then echo "rien de neuf"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q --allow-empty -m "Photos et vidéos des 72 dernières heures"
+          git push -q --force origin medias
+          # GitHub arrete un passage programme apres 60 jours sans activite : on le redit actif.
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/medias.yml/enable" || true
