@@ -42,10 +42,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Fredoka : dans Bangers, le 1 et le 7 se confondent */
 .bourse b{display:flex;align-items:center;gap:.4em;font:600 clamp(1.15rem,1.75vw,1.42rem)/1.25 Fredoka,system-ui,sans-serif;white-space:nowrap}
 /* Etat du wallet : rouge deconnecte, vert connecte */
-.point{display:inline-block;flex:none;width:.8em;height:.8em;margin-right:.5em;border-radius:50%;border:1.5px solid #fff;background:#E3262E;box-shadow:0 0 0 1px rgba(42,15,51,.22),0 0 8px rgba(227,38,46,.6)}
-.wallet-on .point{background:#12B76A;box-shadow:0 0 0 1px rgba(42,15,51,.22),0 0 8px rgba(18,183,106,.75)}
+.point{--halo:255,40,50;position:relative;display:inline-block;flex:none;width:.8em;height:.8em;margin-right:.6em;border-radius:50%;border:1.5px solid #fff;background:#E3262E;box-shadow:0 0 0 1px rgba(42,15,51,.22),0 0 10px 2px rgba(var(--halo),.7)}
+.wallet-on .point{--halo:10,200,110;background:#12B76A}
+.point::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;opacity:0;box-shadow:0 0 0 4px rgba(var(--halo),.38),0 0 18px 7px rgba(var(--halo),.8);animation:clignote 1.25s ease-in-out infinite alternate}
 .wallet-on #debloquer .point{display:none}
-.bourse .point{margin:0}
+.bourse .point{margin:0 .22em 0 0}
 .titre .point{width:.42em;height:.42em;margin-right:.36em;vertical-align:.12em}
 .bourse i{font-weight:700;font-size:1.12rem;white-space:nowrap}
 .bourse:hover i{text-decoration:underline;text-underline-offset:3px}
