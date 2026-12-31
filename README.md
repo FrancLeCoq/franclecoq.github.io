@@ -23,6 +23,7 @@ Chaque texte existe deux fois, dans `<… lang="fr">` et `<… lang="en">` : mod
 - **Même adresse obligatoire** : le site et les jeux doivent rester sur la même adresse (`franclecoq.github.io`), sinon les jeux ne voient plus le wallet connecté ici.
 - **Bouton wallet dans un jeu** : `connect-wallet.html` (dépôt `Wallet`) revient sur `wallet.html` quand la partie a été lancée depuis le site. Depuis Telegram, rien ne change.
 - **PC et Telegram séparés** : la connexion du site reste dans le navigateur, celle de Telegram dans la base (`link-wallet`). Le même wallet peut servir partout, aucun ne déconnecte l'autre.
+- **Visites** : `js/site.js` envoie chaque page vue à la fonction `site-visit`, qui ne garde que des totaux par jour (lus par `/audience` dans le bot). Ni cookie, ni adresse IP ; le visiteur peut refuser depuis `mentions.html`.
 - **Photos et vidéos** : toutes les 10 minutes, `.github/workflows/medias.yml` copie celles du fil sur la branche `medias` (`outils/medias.mjs`) et efface celles de plus de 72 h. Cette branche n'a qu'un commit, remplacé à chaque passage : rien ne s'accumule. En secours, le message s'affiche au clic avec la fenêtre officielle de Telegram.
 - **Francis en promenade** : scénario dans `js/coq.js`, dessin animé par `js/puppet.js` (moteur du Tamagotchi).
 - **Moteurs de recherche** : `plan.py` écrit `sitemap.xml` et `robots.txt`. À relancer après l'ajout d'un jeu ou d'une page. `googlee40ccf59c39a57a1.html` et la balise `google-site-verification` de `index.html` prouvent à Google que le site est à toi : ne pas les supprimer.

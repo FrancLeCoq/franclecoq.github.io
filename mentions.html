@@ -16,7 +16,7 @@
 <link rel="preload" href="fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css?v=16">
 <script src="js/config.js"></script>
-<script src="js/site.js?v=15"></script>
+<script src="js/site.js?v=16"></script>
 </head>
 <body>
 <main id="contenu">
@@ -29,8 +29,11 @@
   <p lang="fr">GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Le fil d’actu, le cours du $FRANC et la vérification des wallets passent par Supabase.</p>
     <p lang="en">GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. The news feed, the $FRANC price and wallet checks run on Supabase.</p>
   <h2><span lang="fr">Tes données</span><span lang="en">Your data</span></h2>
-  <p lang="fr">Le site ne pose aucun cookie et n’utilise aucun outil de mesure d’audience. Il garde dans ton navigateur ta langue, les actus des dernières 72 heures et, si tu connectes un wallet, ton adresse publique et son solde en $FRANC. « Déconnecter » efface ces deux dernières informations.</p>
-    <p lang="en">The site sets no cookies and uses no analytics. It keeps in your browser your language, the last 72 hours of news and, if you connect a wallet, your public address and its $FRANC balance. “Disconnect” erases the last two.</p>
+  <p lang="fr">Le site ne pose aucun cookie. Il garde dans ton navigateur ta langue, la date de ta dernière visite, les actus des dernières 72 heures et, si tu connectes un wallet, ton adresse publique et son solde en $FRANC. « Déconnecter » efface ces deux dernières informations.</p>
+    <p lang="en">The site sets no cookies. It keeps in your browser your language, the date of your last visit, the last 72 hours of news and, if you connect a wallet, your public address and its $FRANC balance. “Disconnect” erases the last two.</p>
+  <p lang="fr">Visites : le site a son propre compteur, sans aucun outil extérieur. Il ne garde que des totaux par jour (visiteurs, pages vues, jeux lancés, langue, site de provenance) et n’enregistre ni ton adresse IP, ni rien qui te désigne. La date de ta dernière visite sert à ne te compter qu’une fois par jour.</p>
+    <p lang="en">Visits: the site has its own counter, with no outside tool. It only keeps daily totals (visitors, page views, games started, language, referring site) and records neither your IP address nor anything that identifies you. The date of your last visit is used to count you only once a day.</p>
+  <p id="compteur"><button type="button" class="btn clair" id="refus"></button></p>
   <p lang="fr">Connexion par QR code : ton téléphone envoie ton adresse publique à ton PC par un canal temporaire de Supabase, qui ne l’enregistre pas.</p>
     <p lang="en">Connecting by QR code: your phone sends your public address to your computer through a temporary Supabase channel, which does not store it.</p>
   <p lang="fr">Les jeux enregistrent ta progression de la même façon, sur ton appareil. Vider les données du navigateur efface donc aussi tes parties.</p>
@@ -48,7 +51,17 @@
 </div></section>
 </main>
 <script src="js/jeux.js?v=7"></script>
-<script>monterPage(''); </script>
+<script>
+monterPage('')
+// Le visiteur choisit d'etre compte ou non ; un refus deja regle dans le navigateur s'applique d'office.
+const bouton = document.getElementById('refus'), ecrire = () => {
+  bouton.disabled = compteur.impose
+  bouton.innerHTML = compteur.impose ? t('Ton navigateur refuse d’être compté : c’est respecté', 'Your browser asks not to be counted: respected')
+    : compteur.refus() ? t('Tes visites ne sont pas comptées. Les compter à nouveau', 'Your visits are not counted. Count them again') : t('Ne plus compter mes visites sur cet appareil', 'Stop counting my visits on this device')
+}
+bouton.addEventListener('click', () => { compteur.refus() ? memoire.oublier('sans_compteur') : memoire.ecrire('sans_compteur', '1'); ecrire() })
+ecrire()
+</script>
 <noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript. <a href="https://t.me/LeCoqFrancis">Telegram</a></p></noscript>
 </body>
 </html>

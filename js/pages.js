@@ -53,6 +53,7 @@ function demarrerJeu() {
   const i = JEUX.indexOf(jeu)
   id('autres').innerHTML = Array.from({ length: 8 }, (_, k) => JEUX[(i + k + 1) % JEUX.length]).map((j) => `<a href="jeu.html?j=${j.slug}">${vignette(j)}${nomJeu(j)}</a>`).join('')
 
+  for (const b of ['jouer', 'onglet', 'tg']) id(b).addEventListener('click', () => compteur.dire({ joue: jeu.slug }))
   id('jouer').addEventListener('click', () => {
     preparerJeux()
     // Sur telephone, le jeu prend tout l'ecran ; le bouton retour ramene ici.

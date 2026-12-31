@@ -36,6 +36,26 @@ const memoire = {
 // Lu par connect-wallet.html (depot Wallet) : une partie lancee d'ici revient sur la page wallet du site.
 try { sessionStorage.setItem('site_web', '1') } catch { /* rien */ }
 
+/* ---------- Compteur de visites : des totaux par jour, sans cookie ni rien qui designe le visiteur (fonction site-visit, mentions.html) ---------- */
+// L'appareil retient la date de sa derniere visite, pour n'etre compte qu'une fois par jour, et le refus du visiteur.
+const compteur = {
+  impose: navigator.globalPrivacyControl === true || navigator.doNotTrack === '1',   // refus deja donne au navigateur
+  refus() { return this.impose || memoire.lire('sans_compteur') === '1' },
+  dire(quoi) {
+    if (location.hostname !== 'franclecoq.github.io' || navigator.webdriver || this.refus()) return
+    fetch(CONFIG.api + '/site-visit', { method: 'POST', body: JSON.stringify(quoi), keepalive: true, credentials: 'omit' }).catch(() => { /* une visite de moins */ })
+  },
+  page(page, jeu) {
+    if (this.refus()) return
+    const jour = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })
+    let de = '', nouveau = memoire.lire('visite') !== jour
+    try { de = new URL(document.referrer).hostname } catch { /* arrivee directe */ }
+    memoire.ecrire('visite', jour)
+    if (memoire.lire('visite') !== jour) nouveau = de !== location.hostname   // rien ne se garde ici (navigation privee)
+    this.dire({ page: page || 'mentions', langue, ...(jeu ? { jeu } : {}), ...(nouveau ? { nouveau, de: de === location.hostname ? '' : de } : {}) })
+  },
+}
+
 /* ---------- Langue ---------- */
 // Chaque jeu garde sa langue sous son propre nom : le drapeau du site les regle toutes.
 const LANGUES_JEUX = ['flccb_lang', 'flc_lang', 'cm_lang', 'flcr_lang', 'cs_lang', 'francCoqLang', 'lcfLang', 'flcmm_lang', 'francis_lang', 'hormuz_lang']
@@ -267,6 +287,7 @@ function monterPage(page) {
   direBourse()
   appliquerLangue()
   portefeuille.entretenir()
+  compteur.page(page, jeuOuvert)
   // Francis arrive une fois la page prete, pour ne rien ralentir.
   const venir = () => { const f = (src) => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.head.append(e) }); f('js/puppet.js?v=7').then(() => f('js/coq.js?v=9')).then(() => Coq.demarrer()).catch(() => {}) }
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (document.readyState === 'complete' ? venir() : addEventListener('load', venir))
