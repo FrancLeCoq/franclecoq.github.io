@@ -23,16 +23,22 @@ function demarrerJeu() {
   id('nom').innerHTML = nomJeu(jeu)
   id('accroche').innerHTML = t(echapper(jeu.fr.accroche), echapper(jeu.en.accroche))
   // Dix secondes de vraie partie en boucle derriere le bouton Jouer ; image fixe si l'internaute economise ses donnees ou ses yeux.
+  // Un jeu marque « anglais » a aussi ses films et ses vues en anglais (suffixe -en) : ils suivent la langue du site, meme changee en cours de route.
+  const selonLangue = (nom) => nom + (jeu.anglais && langue === 'en' ? '-en' : '')
   const calme = matchMedia('(prefers-reduced-motion:reduce)').matches || navigator.connection?.saveData, film = (v, nom, seul) => {
-    v.muted = true; v.poster = `img/jeux/${nom}-1.webp`; v.src = `video/${nom}.mp4`
+    let vu = false
+    const mettre = () => { v.poster = `img/jeux/${selonLangue(nom)}-1.webp`; v.src = `video/${selonLangue(nom)}.mp4` }, tourner = () => { vu && !cadre ? v.play().catch(() => {}) : v.pause() }
+    v.muted = true; mettre()
+    if (jeu.anglais) document.addEventListener('langue', () => { mettre(); if (!calme) tourner() })
     if (calme) { v.controls = seul; return }
-    new IntersectionObserver(([e]) => { e.isIntersecting && !cadre ? v.play().catch(() => {}) : v.pause() }, { threshold: .25 }).observe(v)
+    new IntersectionObserver(([e]) => { vu = e.isIntersecting; tourner() }, { threshold: .25 }).observe(v)
   }
   let cadre = null
   film(id('fond'), jeu.slug, false)
-  const vue = (n) => `<button type="button"><img src="img/jeux/${jeu.slug}-${n}.webp" alt="${echapper(jeu[langue].nom)} ${n}" width="${jeu.paysage ? 960 : 645}" height="${jeu.paysage ? 540 : 1200}" loading="lazy"></button>`
+  const vue = (n) => `<button type="button"><img src="img/jeux/${selonLangue(jeu.slug)}-${n}.webp" alt="${echapper(jeu[langue].nom)} ${n}" width="${jeu.paysage ? 960 : 645}" height="${jeu.paysage ? 540 : 1200}" loading="lazy"></button>`
   id('photos').innerHTML = (jeu.film ? `<figure><video muted loop playsinline preload="none"></video><figcaption>${t(jeu.film.fr, jeu.film.en)}</figcaption></figure>` : '') + [1, 2, 3].map(vue).join('')
   if (jeu.film) film(id('photos').querySelector('video'), jeu.film.nom, true)
+  if (jeu.anglais) document.addEventListener('langue', () => id('photos').querySelectorAll('button img').forEach((i, k) => { i.src = `img/jeux/${selonLangue(jeu.slug)}-${k + 1}.webp` }))
   const loupe = id('loupe')
   id('photos').addEventListener('click', (e) => { const i = e.target.closest('button')?.firstChild; if (i) { loupe.firstChild.src = i.src; loupe.firstChild.alt = i.alt; loupe.showModal() } })
   loupe.addEventListener('click', () => loupe.close())
