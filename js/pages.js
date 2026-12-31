@@ -95,15 +95,18 @@ function demarrerFranc() {
 
 /* ---------- Graphiques du cours : un par blockchain, meme periode, une seule courbe chacun ---------- */
 const JETONS = 1e9   // market cap : prix d'un $FRANC x 1 milliard de jetons, comme sur pump.fun et Blum
+// Les courbes demarrent le 29 decembre 2026 (avant, trop peu de releves), puis glissent sur une semaine.
+const DEBUT_COURS = new Date(2026, 11, 29) / 1000
 async function montrerCours() {
   const zone = document.getElementById('cours'), cours = await lireCours()
   const chaines = [['solana', 'Solana'], ['ton', 'TON']].filter(([c]) => cours?.[c]?.price)
   if (!chaines.length) return
-  const PERIODES = [[7, '7 jours', '7 days'], [30, '30 jours', '30 days'], [0, 'Tout', 'All']]
-  let jours = 30
+  // Une periode plus longue n'est proposee que si elle montre plus que la precedente.
+  const PERIODES = [[7, '7 jours', '7 days'], [30, '30 jours', '30 days'], [0, 'Tout', 'All']].filter((_, i, l) => !i || Date.now() / 1000 - DEBUT_COURS > l[i - 1][0] * 86400)
+  let jours = 7
   zone.hidden = false
   zone.innerHTML = `<div class="cours-tete"><h3>${t('Le market cap du $FRANC', '$FRANC market cap')}</h3>
-    <div class="choix" role="group" data-label-fr="Période" data-label-en="Period">${PERIODES.map(([n, fr, en]) => `<button type="button" class="puce" data-n="${n}">${t(fr, en)}</button>`).join('')}</div></div>
+    <div class="choix" role="group" data-label-fr="Période" data-label-en="Period"${PERIODES.length > 1 ? '' : ' hidden'}>${PERIODES.map(([n, fr, en]) => `<button type="button" class="puce" data-n="${n}">${t(fr, en)}</button>`).join('')}</div></div>
     <div class="duo">${chaines.map(([c, nom]) => `<figure class="graphe" data-c="${c}"><figcaption><b>${nom}</b><span class="prix"></span><span class="ecart muted"></span></figcaption><div class="trace" tabindex="0" role="img"></div><details><summary>${t('Voir les chiffres', 'Show the figures')}</summary><div class="liste"></div></details></figure>`).join('')}</div>
     <p class="small muted">${t('En dollars, relevé chaque heure : le prix d’un $FRANC multiplié par un milliard de jetons, comme sur pump.fun et Blum. Un cours passé ne dit rien du cours à venir.', 'In US dollars, updated every hour: the price of one $FRANC times one billion tokens, as on pump.fun and Blum. Past prices say nothing about future prices.')}</p>`
   const tracer = () => {
@@ -118,7 +121,7 @@ async function montrerCours() {
 }
 function dessinerCours(fig, { price, at, live, points }, jours) {
   const quand = (s, o) => new Date(s * 1000).toLocaleString(dit('fr-FR', 'en-GB'), o), JOUR = { day: 'numeric', month: 'short' }
-  const depuis = jours ? Date.now() / 1000 - jours * 86400 : 0
+  const depuis = Math.max(DEBUT_COURS, jours ? Date.now() / 1000 - jours * 86400 : 0)
   const pts = points.filter((p) => p[0] >= depuis).map(([s, p]) => [s, p * JETONS]), dernier = pts[pts.length - 1]
   const ecart = fig.querySelector('.ecart'), trace = fig.querySelector('.trace'), nom = fig.querySelector('b').textContent
   fig.querySelector('.prix').textContent = capital(price * JETONS)
