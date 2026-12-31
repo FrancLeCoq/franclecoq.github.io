@@ -250,7 +250,7 @@ function demarrerActu() {
   // Trois jeux differents chaque jour.
   const n = Math.floor(Date.now() / 86400000)
   $('rail-jeux').innerHTML = [0, 1, 2].map((i) => JEUX[(n * 3 + i) % JEUX.length]).map((j) =>
-    `<a class="mini" href="jeu.html?j=${j.slug}"><img src="img/jeux/${j.slug}.webp" alt="" width="58" height="72"><span><b>${t(j.fr.nom, j.en.nom)}</b><span class="small muted">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></span></a>`).join('')
+    `<a class="mini" href="jeu.html?j=${j.slug}"><img src="${visuel(`img/jeux/${j.slug}.webp`)}" alt="" width="58" height="72"><span><b>${t(j.fr.nom, j.en.nom)}</b><span class="small muted">${t(GENRES[j.genre].fr, GENRES[j.genre].en)}</span></span></a>`).join('')
   addEventListener('hashchange', lireAdresse)
   document.addEventListener('langue', afficher)
   $('lien-hot').href = $('affiche-groupe').href = CONFIG.groupePrive; $('lien-membre').href = CONFIG.groupeMembre

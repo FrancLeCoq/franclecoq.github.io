@@ -48,6 +48,9 @@ document.documentElement.lang = langue
 
 const t = (fr, en) => `<span lang="fr">${fr}</span><span lang="en">${en}</span>`
 const dit = (fr, en) => (langue === 'fr' ? fr : en)
+// Images et films des jeux : une version par langue, sous le meme nom. L'anglaise est dans le dossier en/.
+const visuel = (f) => f.replace(/^(img\/jeux|video)\/(en\/)?/, langue === 'en' ? '$1/en/' : '$1/')
+document.addEventListener('langue', () => document.querySelectorAll('img[src^="img/jeux/"]').forEach((i) => { i.src = visuel(i.getAttribute('src')) }))
 const echapper = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
 // Pour les moteurs de recherche : l'adresse officielle de la page, et ses deux versions.
