@@ -179,7 +179,7 @@ function afficher() {
     if (cleJour(d) !== jour) {
       jour = cleJour(d)
       const h = document.createElement('div'), nom = document.createElement('h2'); h.className = 'jour'; nom.textContent = nomJour(d); h.append(nom)
-      if (!liste && r === 'tout') { dessinerPodJour(); h.append(podJour) }   // le dernier point du jour, sur la premiere ligne
+      const point = r === 'tout' && pastille(jour); if (point) h.append(point)   // le dernier point de ce jour-la
       liste = document.createElement('ul'); liste.className = 'actus'
       zone.append(h, liste)
     }
