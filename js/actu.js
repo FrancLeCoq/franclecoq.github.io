@@ -178,7 +178,7 @@ function afficher() {
     const d = new Date(item.le)
     if (cleJour(d) !== jour) {
       jour = cleJour(d)
-      const h = document.createElement('div'), nom = document.createElement('h2'); h.className = 'jour'; nom.textContent = nomJour(d); h.append(nom)
+      const h = document.createElement('div'), nom = document.createElement('h2'); h.className = /^(Auj|Hier|Tod|Yes)/.test(nomJour(d)) ? 'jour' : 'jour avant'; nom.textContent = nomJour(d); h.append(nom)
       const point = r === 'tout' && pastille(jour); if (point) h.append(point)   // le dernier point de ce jour-la
       liste = document.createElement('ul'); liste.className = 'actus'
       zone.append(h, liste)
