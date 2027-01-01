@@ -167,7 +167,7 @@ async function chargerHot() {
 
 function afficher() {
   const r = fil.rubrique, zone = $('fil'), chaud = r === 'hot'
-  const choisis = chaud ? (hot.ok && hot.items) || [] : fil.items.filter((i) => RUBRIQUES[i.rubrique] && i.rubrique !== 'hot' && recent(i) && (r === 'tout' || i.rubrique === r))
+  const choisis = chaud ? (hot.ok && hot.items) || [] : fil.items.filter((i) => RUBRIQUES[i.rubrique] && i.rubrique !== 'hot' && recent(i) && (r === 'tout' || i.rubrique === r)).concat(podcastsDuFil(r)).sort((a, b) => (a.le < b.le ? 1 : -1))
   document.querySelectorAll('[class*="rub-"],.fil-tout').forEach((a) => { a.classList.contains('rub-' + r) || (a.classList.contains('fil-tout') && !chaud) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') })
   $('titre-fil').innerHTML = r === 'tout' ? t('Fil d’actu en continu', 'Nonstop news feed') : nomRubrique(RUBRIQUES[r])
   $('avis-hot').hidden = !chaud || hot.ok; $('entree-hot').hidden = !chaud || !hot.ok; $('etat').hidden = chaud
@@ -178,18 +178,21 @@ function afficher() {
     const d = new Date(item.le)
     if (cleJour(d) !== jour) {
       jour = cleJour(d)
-      const h = document.createElement('h2'); h.className = 'jour'; h.textContent = nomJour(d)
+      const h = document.createElement('div'), nom = document.createElement('h2'); h.className = 'jour'; nom.textContent = nomJour(d); h.append(nom)
+      if (!liste && r === 'tout') { dessinerPodJour(); h.append(podJour) }   // le dernier point du jour, sur la premiere ligne
       liste = document.createElement('ul'); liste.className = 'actus'
       zone.append(h, liste)
     }
-    liste.append(ligne(item))
+    liste.append(item.pod ? lignePodcast(item) : ligne(item))
   }
+  etatPod()
   $('plus').hidden = choisis.length <= fil.vus
   $('fin').hidden = !$('plus').hidden || !choisis.length || chaud
   $('vide').hidden = !!choisis.length || chaud
   $('vide').innerHTML = fil.panne
     ? t(`Le fil ne répond pas pour l’instant. Les mêmes actus sont sur <a href="${CONFIG.reseaux.telegram}">Telegram</a>.`, `The feed is not responding right now. The same news is on <a href="${CONFIG.reseaux.telegram}">Telegram</a>.`)
     : !fil.essai ? t('Chargement des actus…', 'Loading the news…')
+    : fil.rubrique === 'podcast' ? t('Le prochain podcast arrive bientôt : matin à 8h00, midi à 12h00, soir à 18h30.', 'The next podcast is coming soon: 8:00, 12:00 and 18:30, Paris time.')
     : t(`Aucune actu dans cette rubrique ces dernières 72 h. Les précédentes sont sur <a href="${CONFIG.reseaux.telegram}" target="_blank" rel="noopener">Telegram</a>.`, `No news in this section over the last 72 hours. Earlier stories are on <a href="${CONFIG.reseaux.telegram}" target="_blank" rel="noopener">Telegram</a>.`)
   dire()
 }
@@ -214,7 +217,8 @@ async function charger(suite) {
   try {
     const rep = await fetch(CONFIG.api + '/site-feed' + (dernier ? '?after=' + encodeURIComponent(dernier) : ''))
     if (!rep.ok) throw new Error(rep.status)
-    const { items: recus, chars } = await rep.json()
+    const { items: recus, chars, podcasts } = await rep.json(), avant = pod.liste.length && pod.liste[0].id
+    recevoirPodcasts(podcasts)
     // La longueur des actus se regle dans le bot : la devise la suit.
     if (chars) $('devise').querySelectorAll('b').forEach((b) => { b.textContent = chars })
     fil.panne = false; fil.essai = true; fil.maj = Date.now()
@@ -222,7 +226,7 @@ async function charger(suite) {
     // Quelqu'un lit plus bas : on ne fait pas bouger la page sous ses yeux.
     else if (recus.length && scrollY > 300) { fil.attente = recus.concat(fil.attente); return dire() }
     else if (recus.length) fusionner(recus)
-    else return dire()
+    else if (avant === (pod.liste[0]?.id || 0) || scrollY > 300) return dire()   // un nouveau podcast redessine le fil
   } catch { fil.panne = true; fil.essai = true }
   afficher()
 }

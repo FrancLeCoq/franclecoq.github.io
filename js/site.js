@@ -13,6 +13,7 @@ const ICONES = {
 const NOMS_RESEAUX = { facebook: 'Facebook', x: 'X', instagram: 'Instagram', tiktok: 'TikTok', threads: 'Threads', telegram: 'Telegram' }
 
 const RUBRIQUES = {
+  podcast: { e: '🎙️', fr: 'Podcasts', en: 'Podcasts' },
   world: { e: '🌍', fr: 'Le Monde vu du Poulailler', en: 'World Roost' },
   french: { e: '🇫🇷', fr: 'Le Poulailler <span class="nb">Bleu-Blanc-Rouge</span>', en: 'French Coop' },
   f1: { e: '🏎️', fr: 'Formule 1', en: 'F1' },
