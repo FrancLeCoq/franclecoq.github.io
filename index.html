@@ -59,11 +59,7 @@
     </div>
   </section>
   <aside class="rail">
-    <section class="panel">
-      <h2><span lang="fr">À jouer aujourd’hui</span><span lang="en">Play today</span></h2>
-      <div id="rail-jeux"></div>
-      <p style="margin-top:10px"><a href="jeux.html"><b><span lang="fr">Voir les 17 jeux</span><span lang="en">See all 17 games</span></b></a></p>
-    </section>
+    <a class="panel vers-pod" href="podcasts.html"><span class="pod-jouer halo" aria-hidden="true"><span></span></span><span><b lang="fr">Retrouvez tous les podcasts en cliquant ici</b><b lang="en">Find all the podcasts here</b></span></a>
     <section class="panel franc">
       <img src="img/piece.webp" alt="" width="201" height="300">
       <h2>$FRANC</h2>
@@ -71,13 +67,17 @@
     <p lang="en">A single $FRANC unlocks every game.</p>
       <a class="btn vert" href="franc.html"><span lang="fr">Où l’acheter</span><span lang="en">Where to buy it</span></a>
     </section>
-    <a class="panel vers-pod" href="podcasts.html"><span class="pod-jouer halo" aria-hidden="true"><span></span></span><span><b lang="fr">Retrouvez tous les podcasts en cliquant ici</b><b lang="en">Find all the podcasts here</b></span></a>
+    <section class="panel">
+      <h2><span lang="fr">À jouer aujourd’hui</span><span lang="en">Play today</span></h2>
+      <div id="rail-jeux"></div>
+      <p style="margin-top:10px"><a href="jeux.html"><b><span lang="fr">Voir les 17 jeux</span><span lang="en">See all 17 games</span></b></a></p>
+    </section>
   </aside>
 </div>
 </main>
 <script src="js/jeux.js?v=7"></script>
 <script src="js/actu.js?v=12"></script>
-<script src="js/podcast.js?v=4"></script>
+<script src="js/podcast.js?v=5"></script>
 <script>monterPage('actu'); document.getElementById('lien-suite').href = CONFIG.reseaux.telegram; demarrerActu()</script>
 <noscript><p style="padding:20px">Ce site a besoin de JavaScript. / This site needs JavaScript. <a href="https://t.me/LeCoqFrancis">Telegram</a></p></noscript>
 </body>

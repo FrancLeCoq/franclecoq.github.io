@@ -5,7 +5,7 @@
 const POINTS = {
   morning: { e: '🌅', h: '07:00', fr: 'Point du matin', en: 'Morning brief' },
   midday: { e: '☀️', h: '14:00', fr: 'Point de la mi-journée', en: 'Midday brief', court: 'Mi-journée' },
-  evening: { e: '🌙', h: '22:30', fr: 'Point du soir', en: 'Evening brief' },
+  evening: { e: '🌙', h: '19:50', fr: 'Point du soir', en: 'Evening brief' },
 }
 // L'actu reste 72 heures, un podcast a theme soixante jours (comme site-feed).
 const podGarde = (p, h = p.kind === 'special' ? 1440 : 72) => Date.parse(p.le) > Date.now() - h * 3600000
