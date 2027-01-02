@@ -42,15 +42,6 @@ function decouper(texte) {
   return { edition, titre: titre.replace(/^🚨\s*/u, ''), corps: lignes.filter((l) => l.join('').trim()) }
 }
 
-const cleJour = (d) => d.toLocaleDateString('sv')
-function nomJour(d) {
-  const hier = new Date(); hier.setDate(hier.getDate() - 1)
-  if (cleJour(d) === cleJour(new Date())) return dit('Aujourd’hui', 'Today')
-  if (cleJour(d) === cleJour(hier)) return dit('Hier', 'Yesterday')
-  return d.toLocaleDateString(dit('fr-FR', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })
-}
-const heure = (d) => d.toLocaleTimeString(dit('fr-FR', 'en-GB'), { hour: '2-digit', minute: '2-digit' })
-
 function ligne(item) {
   const d = new Date(item.le), { edition, titre, corps } = decouper(item[langue] || item.fr || item.en), r = RUBRIQUES[item.rubrique] || GOLDEN
   const li = document.createElement('li'); li.className = 'c-' + item.rubrique
@@ -127,15 +118,6 @@ async function lireVideo(item, f, b) {
   }
   f.replaceWith(telegram(item.id))
 }
-function agrandir(img) {
-  const d = document.createElement('dialog'), grande = document.createElement('img'), x = document.createElement('button')
-  d.className = 'loupe'; grande.src = img.currentSrc || img.src; grande.alt = img.alt
-  x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', dit('Fermer', 'Close'))
-  d.append(grande, x); document.body.append(d)
-  d.addEventListener('click', () => d.close()); d.addEventListener('close', () => d.remove())
-  d.showModal()
-}
-
 // Secours : le message de Telegram, affiche par Telegram. Charge seulement au clic. La fenetre annonce sa hauteur par un message.
 const GROUPE = CONFIG.reseaux.telegram.split('/').pop()
 function telegram(id) {
@@ -192,7 +174,6 @@ function afficher() {
   $('vide').innerHTML = fil.panne
     ? t(`Le fil ne répond pas pour l’instant. Les mêmes actus sont sur <a href="${CONFIG.reseaux.telegram}">Telegram</a>.`, `The feed is not responding right now. The same news is on <a href="${CONFIG.reseaux.telegram}">Telegram</a>.`)
     : !fil.essai ? t('Chargement des actus…', 'Loading the news…')
-    : fil.rubrique === 'podcast' ? t('Le prochain podcast arrive bientôt : matin à 8h00, midi à 12h00, soir à 18h30.', 'The next podcast is coming soon: 8:00, 12:00 and 18:30, Paris time.')
     : t(`Aucune actu dans cette rubrique ces dernières 72 h. Les précédentes sont sur <a href="${CONFIG.reseaux.telegram}" target="_blank" rel="noopener">Telegram</a>.`, `No news in this section over the last 72 hours. Earlier stories are on <a href="${CONFIG.reseaux.telegram}" target="_blank" rel="noopener">Telegram</a>.`)
   dire()
 }
@@ -234,7 +215,7 @@ async function charger(suite) {
 function montrerNouvelles() { fusionner(fil.attente); fil.attente = []; fil.vus = PAR_PAGE; afficher(); scrollTo({ top: 0 }) }
 
 function lireAdresse() {
-  const r = location.hash.slice(1)
+  const r = location.hash.slice(1); if (r === 'podcast') return location.replace('podcasts.html')   // ils ont leur page
   fil.rubrique = RUBRIQUES[r] ? r : 'tout'; fil.vus = PAR_PAGE
   afficher()
 }
@@ -242,7 +223,7 @@ function lireAdresse() {
 // Les rubriques, dans une liste qui s'ouvre sous son bouton. Le Poulailler Interdit a sa place dans le menu.
 function menuRubriques() {
   const bouton = $('tri'), liste = $('tri-liste'), ouvrir = (oui) => { liste.hidden = !oui; bouton.setAttribute('aria-expanded', oui) }
-  liste.innerHTML = `<li><a class="rub-tout" href="#tout"><span class="emo" aria-hidden="true">🗞️</span>${t('Toutes les actus', 'All the news')}</a></li>` + Object.entries(RUBRIQUES).filter(([id]) => id !== 'hot').map(([id, r]) => `<li><a class="rub-${id}" href="#${id}">${nomRubrique(r)}</a></li>`).join('')
+  liste.innerHTML = `<li><a class="rub-tout" href="#tout"><span class="emo" aria-hidden="true">🗞️</span>${t('Toutes les actus', 'All the news')}</a></li>` + Object.entries(RUBRIQUES).filter(([id]) => id !== 'hot').map(([id, r]) => `<li><a class="rub-${id}" href="${id === 'podcast' ? 'podcasts.html' : '#' + id}">${nomRubrique(r)}</a></li>`).join('')
   bouton.addEventListener('click', () => ouvrir(liste.hidden))
   liste.addEventListener('click', (e) => { if (e.target.closest('a')) { ouvrir(false); bouton.focus({ preventScroll: true }) } })
   document.addEventListener('click', (e) => { if (!e.target.closest('.tri')) ouvrir(false) })

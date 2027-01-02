@@ -70,6 +70,24 @@ document.documentElement.lang = langue
 
 const t = (fr, en) => `<span lang="fr">${fr}</span><span lang="en">${en}</span>`
 const dit = (fr, en) => (langue === 'fr' ? fr : en)
+
+/* ---------- Dates, et photo en grand : le fil et la page Podcasts ---------- */
+const cleJour = (d) => d.toLocaleDateString('sv')
+function nomJour(d) {
+  const hier = new Date(); hier.setDate(hier.getDate() - 1)
+  if (cleJour(d) === cleJour(new Date())) return dit('Aujourd’hui', 'Today')
+  if (cleJour(d) === cleJour(hier)) return dit('Hier', 'Yesterday')
+  return d.toLocaleDateString(dit('fr-FR', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })
+}
+const heure = (d) => d.toLocaleTimeString(dit('fr-FR', 'en-GB'), { hour: '2-digit', minute: '2-digit' })
+function agrandir(img) {
+  const d = document.createElement('dialog'), grande = document.createElement('img'), x = document.createElement('button')
+  d.className = 'loupe'; grande.src = img.currentSrc || img.src; grande.alt = img.alt
+  x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', dit('Fermer', 'Close'))
+  d.append(grande, x); document.body.append(d)
+  d.addEventListener('click', () => d.close()); d.addEventListener('close', () => d.remove())
+  d.showModal()
+}
 // Images et films des jeux : une version par langue, sous le meme nom. L'anglaise est dans le dossier en/.
 const visuel = (f) => f.replace(/^(img\/jeux|video)\/(en\/)?/, langue === 'en' ? '$1/en/' : '$1/')
 document.addEventListener('langue', () => document.querySelectorAll('img[src^="img/jeux/"]').forEach((i) => { i.src = visuel(i.getAttribute('src')) }))
@@ -187,6 +205,7 @@ const TRAITS = {
   actu: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/>',
   jeux: '<path d="M7 8h10a4 4 0 0 1 4 4.5l-.5 3.5a2.4 2.4 0 0 1-4.2 1.2L14.5 15h-5l-1.8 2.2A2.4 2.4 0 0 1 3.5 16L3 12.5A4 4 0 0 1 7 8zM8 10.5v3M6.5 12h3M16 11.5v.01M18 13v.01"/>',
   franc: '<path d="M12 3c3.6 0 6.5 5.5 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.5 8.4 3 12 3zM10.5 17V9.5h4M10.5 13h3"/>',
+  podcasts: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>',
   nous: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c.6-4 4-6 8-6s7.4 2 8 6"/>',
 }
 
@@ -229,6 +248,7 @@ function monterPage(page) {
     ${lien('franc.html', '$FRANC', page === 'franc', 'lv1')}
     <ul><li>${lien('wallet.html', '<span class="etat-wallet"></span>', page === 'wallet')}</li></ul>
     ${lien('index.html#hot', nomRubrique(RUBRIQUES.hot), false, 'lv1 rub-hot')}
+    ${lien('podcasts.html', 'Podcasts&nbsp;<span aria-hidden="true">🎙️</span>', page === 'podcasts', 'lv1')}
     ${lien('jeux.html', t('Jeux', 'Games'), page === 'jeux' && !jeuOuvert, 'lv1')}
     <ul class="jeux">${JEUX.map((j) => `<li>${lien('jeu.html?j=' + j.slug, t(echapper(j.fr.nom), echapper(j.en.nom)), j.slug === jeuOuvert)}</li>`).join('')}</ul>
     ${lien('nous.html', t('Qui sommes-nous ?', 'About us'), page === 'nous', 'lv1')}
@@ -247,6 +267,7 @@ function monterPage(page) {
     ${onglet('actu', 'index.html', t('Actu', 'News'), page === 'actu', 'fil-tout')}
     ${onglet('franc', 'franc.html', '$FRANC', page === 'franc' || page === 'wallet')}
     ${onglet(RUBRIQUES.hot.e, 'index.html#hot', t('Interdit', 'Adults'), false, 'rub-hot')}
+    ${onglet('podcasts', 'podcasts.html', 'Podcasts', page === 'podcasts')}
     ${onglet('jeux', 'jeux.html', t('Jeux', 'Games'), page === 'jeux')}
     ${onglet('nous', 'nous.html', t('Qui ?', 'About'), page === 'nous')}
   </nav>`
