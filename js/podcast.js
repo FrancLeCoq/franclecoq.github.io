@@ -1,6 +1,6 @@
 // ================================================================
 //  Podcasts : a droite de chaque jour, son dernier point et la liste (matin, midi, soir) ; et ceux du fil. Un seul lecteur pour toute la page : il continue quand le fil se redessine.
-//  Les voix sont generees par IA, et le site le dit.
+//  Les voix sont generees par IA, et le site le dit. ?ecouter=ID dans l'adresse ouvre la fenetre d'ecoute d'un podcast.
 // ================================================================
 const POINTS = {
   morning: { e: '🌅', h: '08:00', fr: 'Point du matin', en: 'Morning brief' },
@@ -77,4 +77,35 @@ function lignePodcast(item) {
     <div class="lecteur">${boutonPod(p, 'halo')}<div><b>${c ? dit('Écouter le podcast', 'Listen to the podcast') : dit('Écouter la news en détail', 'Listen to the full story')}</b><small>${dureePod(s.seconds)} · ${dit('voix IA', 'AI voices')}</small><i class="avance" data-avance="${p.id}"></i></div></div></div>`
   const img = li.querySelector('img'); if (img) { img.addEventListener('load', () => img.closest('figure').style.setProperty('--r', (img.naturalHeight / img.naturalWidth).toFixed(4))); img.addEventListener('error', () => img.closest('figure').remove()); img.parentElement.addEventListener('click', () => agrandir(img)) }
   return li
+}
+
+/* ---------- Lien d'un podcast, depuis Telegram ou un reseau : index.html?ecouter=12&lang=fr ouvre sa fenetre d'ecoute ---------- */
+let podDemande = Number(new URLSearchParams(location.search).get('ecouter')) || 0, podEssais = 0
+const chrono = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
+function lienPodcast() {
+  if (!podDemande) return
+  const p = pod.liste.find((x) => x.id === podDemande)
+  // Tout juste publie : le fil l'aura dans la minute. Trop ancien : la rubrique Podcast.
+  if (!p) { if (podEssais++ < 5) setTimeout(() => charger(true), 15000); else podDemande = 0; if (podEssais === 1) location.hash = 'podcast'; return }
+  podDemande = 0; fenetrePodcast(p)
+}
+function fenetrePodcast(p) {
+  const d = document.createElement('dialog'), { son } = pod, c = POINTS[p.kind]; d.className = 'ecoute'
+  const ecrire = () => {
+    const s = p[langue], sujets = (Array.isArray(s.topics) ? s.topics : []).slice(0, 6), jour = new Date(p.le).toLocaleDateString(langue === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long' })
+    d.setAttribute('aria-label', s.title)
+    d.innerHTML = `<button type="button" class="ecoute-x" aria-label="${dit('Fermer', 'Close')}">✕</button><p class="ecoute-quoi">${c ? c.e + ' ' + dit(c.fr, c.en) : '🎙️ Podcast'} · ${jour}</p><h2>${echap(s.title)}</h2>
+      ${boutonPod(p, 'halo')}<div class="ecoute-barre"><small data-ici>0:00</small><input type="range" min="0" max="${Math.round(s.seconds)}" value="0" step="1" aria-label="${dit('Avancer ou reculer', 'Seek')}"><small>${chrono(s.seconds)}</small></div>
+      ${c && sujets.length ? `<ul class="sujets">${sujets.map((x) => `<li>${echap(x)}</li>`).join('')}</ul>` : `<p>${echap(s.summary)}</p>`}<small class="ecoute-pied">Le Coq Français · ${dit('voix générées par IA', 'AI-generated voices')}</small>`
+    etatPod()
+  }
+  const suivre = () => { const r = d.querySelector('input'), ici = pod.id === p.id ? son.currentTime : 0; if (document.activeElement !== r || !r.dataset.tenu) r.value = ici; d.querySelector('[data-ici]').textContent = chrono(ici); r.style.setProperty('--p', r.max > 0 ? r.value / r.max : 0) }
+  d.addEventListener('input', (e) => { e.target.dataset.tenu = 1; e.target.style.setProperty('--p', e.target.value / e.target.max) })
+  d.addEventListener('change', (e) => { delete e.target.dataset.tenu; const ou = Number(e.target.value); if (pod.id !== p.id) ecouter(p.id); const aller = () => { son.currentTime = ou }; son.readyState ? aller() : son.addEventListener('loadedmetadata', aller, { once: true }) })
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.ecoute-x')) d.close() })
+  son.addEventListener('timeupdate', suivre); document.addEventListener('langue', ecrire)
+  // La fenetre se ferme, le son continue : le bouton du fil le garde en main. L'adresse redevient celle du site.
+  d.addEventListener('close', () => { son.removeEventListener('timeupdate', suivre); document.removeEventListener('langue', ecrire); d.remove(); const u = new URL(location.href); u.searchParams.delete('ecouter'); u.searchParams.delete('lang'); history.replaceState(null, '', u) })
+  ecrire(); document.body.append(d); d.showModal(); d.querySelector('.pod-jouer').focus()
+  ecouter(p.id)   // la plupart des navigateurs attendent un appui : le gros bouton est la pour ca
 }

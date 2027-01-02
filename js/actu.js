@@ -229,6 +229,7 @@ async function charger(suite) {
     else if (avant === (pod.liste[0]?.id || 0) || scrollY > 300) return dire()   // un nouveau podcast redessine le fil
   } catch { fil.panne = true; fil.essai = true }
   afficher()
+  lienPodcast()
 }
 function montrerNouvelles() { fusionner(fil.attente); fil.attente = []; fil.vus = PAR_PAGE; afficher(); scrollTo({ top: 0 }) }
 

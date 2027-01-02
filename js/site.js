@@ -63,7 +63,8 @@ const LANGUES_JEUX = ['flccb_lang', 'flc_lang', 'cm_lang', 'flcr_lang', 'cs_lang
 // ?lang=fr ou ?lang=en dans l'adresse : une version par langue pour les moteurs de recherche.
 const demandee = new URLSearchParams(location.search).get('lang')
 let langue = /^(fr|en)$/.test(demandee) ? demandee : memoire.lire('site_lang')
-if (demandee && langue === demandee) [...LANGUES_JEUX, 'site_lang'].forEach((k) => memoire.ecrire(k, langue))
+// Le lien d'un podcast (?ecouter=) montre le site dans sa langue sans changer le choix du visiteur.
+if (demandee && langue === demandee && !/[?&]ecouter=/.test(location.search)) [...LANGUES_JEUX, 'site_lang'].forEach((k) => memoire.ecrire(k, langue))
 if (langue !== 'fr' && langue !== 'en') langue = /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en'
 document.documentElement.lang = langue
 
