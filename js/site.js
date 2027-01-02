@@ -135,9 +135,9 @@ const portefeuille = {
   appliquer(etat) {
     if (etat?.holder) {
       this.CLES.forEach((k) => memoire.ecrire(k, 'true'))
-      memoire.ecrire('flc_balance', String(etat.solde)); memoire.ecrire('flc_reason', etat.chaine); memoire.ecrire('flc_walletLinked', 'true')
+      memoire.ecrire('flc_balance', String(etat.solde)); memoire.ecrire('flcmm_balance', String(etat.solde)); memoire.ecrire('flc_reason', etat.chaine); memoire.ecrire('flc_walletLinked', 'true')
     } else {
-      this.CLES.concat('flc_balance', 'flc_reason', 'flc_walletLinked').forEach((k) => memoire.oublier(k))
+      this.CLES.concat('flc_balance', 'flcmm_balance', 'flc_reason', 'flc_walletLinked').forEach((k) => memoire.oublier(k))
     }
     document.dispatchEvent(new Event('portefeuille'))
   },
