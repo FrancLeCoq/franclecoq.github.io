@@ -2,10 +2,11 @@
 //  Podcasts : a droite de chaque jour, son dernier point et la liste (matin, midi, soir) ; et ceux du fil. Un seul lecteur pour toute la page : il continue quand le fil se redessine.
 //  Les voix sont generees par IA, et le site le dit. ?ecouter=ID dans l'adresse ouvre la fenetre d'ecoute d'un podcast.
 // ================================================================
+// recap : le titre du podcast dans le fil (le meme que sur les reseaux, podcast/share.ts).
 const POINTS = {
-  morning: { e: '🌅', h: '07:00', fr: 'Point du matin', en: 'Morning brief' },
-  midday: { e: '☀️', h: '14:00', fr: 'Point de la mi-journée', en: 'Midday brief', court: 'Mi-journée' },
-  evening: { e: '🌙', h: '19:50', fr: 'Point du soir', en: 'Evening brief' },
+  morning: { e: '🌅', h: '07:00', fr: 'Point du matin', en: 'Morning brief', recap: ['DU MATIN', 'MORNING'] },
+  midday: { e: '☀️', h: '14:00', fr: 'Point de la mi-journée', en: 'Midday brief', court: 'Mi-journée', recap: ['DE LA MI-JOURNÉE', 'MIDDAY'] },
+  evening: { e: '🌙', h: '19:50', fr: 'Point du soir', en: 'Evening brief', recap: ['DU SOIR', 'EVENING'] },
 }
 // L'actu reste 72 heures, un podcast a theme soixante jours (comme site-feed).
 const podGarde = (p, h = p.kind === 'special' ? 1440 : 72) => Date.parse(p.le) > Date.now() - h * 3600000
@@ -17,6 +18,14 @@ pod.son.preload = 'none'
 const echap = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const dureePod = (s) => Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + String(Math.round(s % 60)).padStart(2, '0') : '')
 const sujetsDe = (p) => (Array.isArray(p[langue].topics) ? p[langue].topics : []).slice(0, 6), photoDe = (p) => (String(p[langue].photo || '').startsWith(SON_SUR) ? p[langue].photo : '')
+// Dans le fil : le grand recap', sa duree (au quart de minute), puis les sujets, le gros titre d'abord s'il ne resume qu'un sujet.
+const recapDe = (c) => dit(`🚨${c.e} LE GRAND RÉCAP' ${c.recap[0]}… EN AUDIO ! 🎧`, `🚨${c.e} THE BIG ${c.recap[1]} RECAP… IN AUDIO! 🎧`)
+const chronoDe = (p) => { const d = dureePod(Math.max(15, Math.round(p[langue].seconds / 15) * 15)).replace(/^0 min /, ''); return dit(`⏱️ ${d} pour ne rien manquer de l'essentiel !`, `⏱️ ${d} to catch all the essentials!`) }
+const motsDe = (t) => new Set(String(t).toLowerCase().normalize('NFD').match(/[a-z]{5,}/g) || [])
+function unesDe(p) {
+  const [un, ...suite] = sujetsDe(p), titre = p[langue].title, mots = motsDe(titre)
+  return !un ? [] : suite.some((s) => [...motsDe(s)].some((m) => mots.has(m))) ? [un, ...suite] : [titre, ...suite]
+}
 const boutonPod = (p, classe = '') => `<button type="button" class="pod-jouer ${classe}" data-ecouter="${p.id}"><span aria-hidden="true"></span></button>`
 
 /* ---------- Lecture ---------- */
@@ -49,7 +58,8 @@ let podOuvert = ''   // la liste ouverte le reste quand le fil se redessine
 function pastille(jour) {
   const points = Object.entries(POINTS).map(([kind, c]) => ({ c, p: pod.liste.find((x) => x.kind === kind && cleJour(new Date(x.le)) === jour) })), dernier = points.map((x) => x.p).filter(Boolean).sort((a, b) => (a.le < b.le ? 1 : -1))[0]
   if (!dernier) return null
-  const la = jour === cleJour(new Date()), e = document.createElement('div'); e.className = 'podj'
+  const la = jour === cleJour(new Date()), e = document.createElement('div'); e.className = 'podj' + (dernier === pod.liste.find((p) => POINTS[p.kind]) ? ' vif' : '')   // le dernier point en vigueur attire l'oeil
+  points.sort((a, b) => (a.p && b.p ? (a.p.le < b.p.le ? 1 : -1) : a.p ? -1 : b.p ? 1 : a.c.h < b.c.h ? -1 : 1))   // le plus recent en haut, ce qui arrive ensuite
   e.innerHTML = `${boutonPod(dernier, 'halo')}<button type="button" class="podj-titre" aria-expanded="false" aria-controls="podj-${jour}"><small><span>${nomPoint(dernier)} · ${dureePod(dernier[langue].seconds)}</span><i>${nomCourt(dernier)}</i></small><b>${echap(dernier[langue].title)}</b></button><i class="avance" data-avance="${dernier.id}"></i>
     <ul id="podj-${jour}" hidden>${points.map(({ c, p }) => p
     ? `<li><button type="button" class="pod-choix" data-ecouter="${p.id}"><span class="pod-rond" aria-hidden="true"></span><span><small>${c.e} ${nomPoint(p)} · ${heure(new Date(p.le))} · ${dureePod(p[langue].seconds)}</small><b>${echap(p[langue].title)}</b><em>${echap(p[langue].summary)}</em></span></button></li>`
@@ -107,8 +117,8 @@ const podcastsDuFil = (r) => (r === 'tout' ? pod.liste.filter((p) => podGarde(p,
 function lignePodcast(item) {
   const p = item.pod, s = p[langue], c = POINTS[p.kind], li = document.createElement('li'), sujets = sujetsDe(p), photo = photoDe(p)
   li.className = 'c-podcast' + (c ? '' : ' a-la-une')
-  li.innerHTML = `<time datetime="${echap(p.le)}">${heure(new Date(p.le))}</time><div class="corps"><span class="rub">${nomRubrique(RUBRIQUES.podcast)}${c ? `<em> · ${dit(c.fr, c.en)}</em>` : ''}</span><h3>${echap(s.title)}</h3>
-    ${photo ? `<figure class="media la" style="--r:.5625"><button type="button" aria-label="${dit('Agrandir la photo', 'Enlarge the photo')}"><img src="${echap(s.photo)}" alt="" loading="lazy" decoding="async"></button></figure>` : ''}${c && sujets.length ? `<ul class="sujets">${sujets.map((x) => `<li>${echap(x)}</li>`).join('')}</ul>` : `<p>${echap(s.summary)}</p>`}
+  li.innerHTML = `<time datetime="${echap(p.le)}">${heure(new Date(p.le))}</time><div class="corps"><span class="rub">${nomRubrique(RUBRIQUES.podcast)}${c ? `<em> · ${dit(c.fr, c.en)}</em>` : ''}</span><h3>${c ? recapDe(c) : echap(s.title)}</h3>${c ? `<p class="chrono">${chronoDe(p)}</p>` : ''}
+    ${photo ? `<figure class="media la" style="--r:.5625"><button type="button" aria-label="${dit('Agrandir la photo', 'Enlarge the photo')}"><img src="${echap(s.photo)}" alt="" loading="lazy" decoding="async"></button></figure>` : ''}${c && sujets.length ? `<ul class="sujets">${unesDe(p).map((x) => `<li>${echap(x)}</li>`).join('')}</ul>` : `<p>${echap(s.summary)}</p>`}
     <div class="lecteur">${boutonPod(p, 'halo')}<div><b>${c ? dit('Écouter le podcast', 'Listen to the podcast') : dit('Écouter la news en détail', 'Listen to the full story')}</b><small>${dureePod(s.seconds)} · ${dit('voix IA', 'AI voices')}</small><i class="avance" data-avance="${p.id}"></i></div></div></div>`
   const img = li.querySelector('img'); if (img) { img.addEventListener('load', () => img.closest('figure').style.setProperty('--r', (img.naturalHeight / img.naturalWidth).toFixed(4))); img.addEventListener('error', () => img.closest('figure').remove()); img.parentElement.addEventListener('click', () => agrandir(img)) }
   return li

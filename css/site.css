@@ -201,6 +201,12 @@ h3{font-size:1.12rem}
 .jour.avant h2{font-size:1.6rem}
 /* Podcasts : le dernier point du jour a droite de la date, sa liste dessous ; et le lecteur d'un podcast dans le fil */
 .podj{position:relative;flex:0 1 520px;min-width:0;display:flex;align-items:center;gap:11px;padding:6px 8px 6px 7px;border-radius:999px;background:linear-gradient(100deg,#2A0F33,#54206a);color:#fff}
+/* Le dernier point en vigueur : son cadre s'eclaire au meme rythme que le halo du bouton vert. */
+.podj.vif{isolation:isolate;z-index:6}
+.podj.vif::before,.podj.vif::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;animation:clignote 1.25s ease-in-out infinite alternate}
+.podj.vif::before{z-index:-1;box-shadow:0 0 0 3px rgba(120,255,190,.55),0 0 26px 6px rgba(60,240,150,.6)}
+.podj.vif::after{background:linear-gradient(100deg,rgba(255,255,255,.04),rgba(255,120,220,.26));z-index:0}
+.podj.vif>*{z-index:1}.podj.vif>ul{z-index:6}
 .pod-jouer{--ic:"🔊";position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#5BE7A2,#1DB56C);color:#04301C;font-size:1.3rem;line-height:1}
 .pod-jouer span::before{content:var(--ic)}
 .pod-jouer.joue span,.pod-choix.joue .pod-rond{--b:currentColor;width:16px;height:18px;background:linear-gradient(90deg,var(--b) 5px,transparent 5px 11px,var(--b) 11px)}
@@ -263,6 +269,7 @@ h3{font-size:1.12rem}
 .actus time{font:600 1rem/1.5 Fredoka,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .rub{font-weight:800;font-size:.92rem;color:var(--c)}
 .rub em{font-style:normal;font-weight:600;color:var(--ink-2)}
+.actus .corps .chrono{margin:0 0 6px;font-weight:800}
 .sujets{list-style:none;margin:2px 0 0;padding:0;max-width:66ch}
 .actus .sujets li{display:block;position:relative;padding:3px 0 3px 22px;border:0;font-weight:600}
 .une .sujets li,.carte .sujets li{position:relative;padding:3px 0 3px 22px;line-height:1.38;font-weight:600}
